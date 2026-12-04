@@ -1,7 +1,8 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.UI = (function () {
-  const { Config, Storage, Haptics, Bottles, Sound, Daily, Game, Effects, History } = window.BottleSort;
+  const { Config, Storage, Haptics, Bottles, Sound, Daily, Session, Router, Game, Effects, History } =
+    window.BottleSort;
 
   const $ = (id) => document.getElementById(id);
 
@@ -33,11 +34,9 @@ window.BottleSort.UI = (function () {
     });
   }
 
-  function showScreen(screenId) {
+  function setActiveScreen(screenId) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("screen--active"));
     $(screenId).classList.add("screen--active");
-    if (screenId === "screen-home") renderHomeDailyButton();
-    if (screenId === "screen-difficulty") renderDifficultyGrid();
   }
 
   function openModal(id) { $(id).classList.add("modal--open"); }
@@ -47,8 +46,26 @@ window.BottleSort.UI = (function () {
     $("home-bottle-showcase").innerHTML = Bottles.getSubset(5).map((b) => b.svg).join("");
   }
 
-  function renderHomeDailyButton() {
+  function renderHomeStatus() {
+    // Classic Resume button
+    const savedClassic = Session.load(false);
+    const resumeBtn = $("btn-resume");
+    if (savedClassic && Config.DIFFICULTIES[savedClassic.difficultyKey]) {
+      const diff = Config.DIFFICULTIES[savedClassic.difficultyKey];
+      resumeBtn.classList.remove("hidden");
+      $("resume-btn-title").textContent = `▶ Resume ${diff.label} (${diff.count} Bottles)`;
+      $("resume-btn-sub").textContent =
+        savedClassic.phase === "placing"
+          ? `Placing bottles · ${savedClassic.tray.length} left`
+          : `${savedClassic.moves} moves · ${savedClassic.correctCount}/${diff.count} correct`;
+      $("resume-btn-pill").textContent = formatTime(savedClassic.seconds || 0);
+    } else {
+      resumeBtn.classList.add("hidden");
+    }
+
+    // Daily Challenge button
     const stats = Daily.getStats();
+    const savedDaily = Session.load(true);
     const btn = $("btn-daily");
     btn.classList.toggle("btn--daily-done", stats.completedToday);
     $("daily-streak-pill").textContent = `🔥 ${stats.streak}`;
@@ -59,6 +76,12 @@ window.BottleSort.UI = (function () {
       $("daily-btn-sub").textContent = isMiracle
         ? "🍀 Flawless placement · Come back tomorrow!"
         : `Solved in ${stats.todayResult.moves} moves · Come back tomorrow!`;
+    } else if (savedDaily) {
+      $("daily-btn-title").textContent = `▶ Resume Daily · ${Daily.getFormattedDate()}`;
+      $("daily-btn-sub").textContent =
+        savedDaily.phase === "placing"
+          ? `In progress · ${savedDaily.tray.length} bottles left to place`
+          : `In progress · ${savedDaily.moves} moves (${formatTime(savedDaily.seconds || 0)})`;
     } else {
       $("daily-btn-title").textContent = `Daily Challenge · ${Daily.getFormattedDate()}`;
       $("daily-btn-sub").textContent = "6 Bottles · Same puzzle for everyone";
@@ -88,24 +111,29 @@ window.BottleSort.UI = (function () {
 
   function renderDifficultyGrid() {
     const grid = $("difficulty-grid");
+    const savedClassic = Session.load(false);
     grid.innerHTML = "";
+
     Object.values(Config.DIFFICULTIES).forEach((diff) => {
       const best = Storage.getBestScore(diff.key);
       const lucky = Storage.getLuckyWins(diff.key);
+      const hasSaved = savedClassic && savedClassic.difficultyKey === diff.key;
+
       const card = document.createElement("button");
-      card.className = "diff-card";
+      card.className = `diff-card ${hasSaved ? "diff-card--active" : ""}`;
       card.innerHTML = `
         <span class="diff-card__tag">${diff.tag}</span>
         <span class="diff-card__title">${diff.label}</span>
         <span class="diff-card__meta">${diff.count} Bottles</span>
-        <span class="diff-card__best">${best ? `Best: ${best.moves} moves` : "No record yet"}</span>
+        <span class="diff-card__best">${best ? `Best: ${best.moves} ${best.moves === 1 ? "move" : "moves"}` : "No record yet"}</span>
+        ${hasSaved ? `<span class="diff-card__resume">▶ Resume</span>` : ""}
         ${lucky > 0 ? `<span class="diff-card__lucky">🍀 1st-Try Luck: ${lucky}</span>` : ""}
       `;
       card.addEventListener("click", () => {
         Sound.playClick();
         Haptics.tap();
         Sound.syncMusic();
-        beginGame(diff.key, false);
+        Router.navigate({ screen: "game", difficulty: diff.key, isDaily: false });
       });
       grid.appendChild(card);
     });
@@ -117,35 +145,79 @@ window.BottleSort.UI = (function () {
     btn.disabled = !state || state.phase !== "swapping" || state.hintsLeft <= 0 || isAnimating;
   }
 
-  function beginGame(difficultyKey, isDaily = false) {
+  function mountGame(difficultyKey, isDaily = false, forceFresh = false) {
     selectedTrayId = null;
     selectedSlotIndex = null;
     isAnimating = false;
     viewingCompletedDaily = false;
 
-    const state = Game.startRound(
-      difficultyKey,
-      (sec) => {
-        $("hud-timer").textContent = formatTime(sec);
-      },
-      { isDaily }
-    );
+    const onTick = (sec) => {
+      $("hud-timer").textContent = formatTime(sec);
+    };
+
+    const saved = !forceFresh ? Session.load(isDaily) : null;
+    const canRestore =
+      saved &&
+      (isDaily ? saved.isDaily : !saved.isDaily && saved.difficultyKey === difficultyKey);
+
+    const state = canRestore
+      ? Game.restoreRound(saved, onTick)
+      : Game.startRound(difficultyKey, onTick, { isDaily });
 
     $("hud-difficulty").textContent = state.isDaily
       ? `Daily · ${state.dailyDate}`
       : `${state.difficulty.label} · ${state.difficulty.count}`;
-    $("hud-moves").textContent = "0";
-    $("hud-timer").textContent = "00:00";
-    $("hud-correct").textContent = "—";
-    $("hud-delta").textContent = "Place all bottles";
-    $("hud-delta").className = "hud-delta";
+    $("hud-moves").textContent = state.moves;
+    $("hud-timer").textContent = formatTime(state.seconds);
     $("mystery-crate").classList.remove("mystery-crate--revealed", "mystery-crate--miracle");
+
+    if (state.phase === "placing") {
+      $("hud-correct").textContent = "—";
+      $("hud-delta").textContent = "Place all bottles";
+      $("hud-delta").className = "hud-delta";
+    } else {
+      $("hud-correct").textContent = `${state.correctCount} / ${state.difficulty.count}`;
+      $("hud-delta").textContent = canRestore ? "Resumed!" : "Timer started!";
+      $("hud-delta").className = "hud-delta hud-delta--same";
+    }
 
     History.reset();
     document.documentElement.style.setProperty("--bottle-count", state.difficulty.count);
     renderSecretSlots(state);
     renderBoard(state);
-    showScreen("screen-game");
+    setActiveScreen("screen-game");
+  }
+
+  function handleRoute(route) {
+    closeModal("modal-win");
+    closeModal("modal-settings");
+    closeModal("modal-howto");
+
+    if (route.screen !== "game") {
+      Game.saveNow();
+      Game.stopTimer();
+    }
+
+    if (route.screen === "home") {
+      renderHomeStatus();
+      setActiveScreen("screen-home");
+      return;
+    }
+
+    if (route.screen === "difficulty") {
+      renderDifficultyGrid();
+      setActiveScreen("screen-difficulty");
+      return;
+    }
+
+    if (route.screen === "game") {
+      if (route.isDaily && Daily.getStats().completedToday) {
+        Router.navigate({ screen: "home" }, true);
+        openCompletedDailyModal();
+        return;
+      }
+      mountGame(route.difficulty, route.isDaily, false);
+    }
   }
 
   function renderSecretSlots(state) {
@@ -484,10 +556,18 @@ window.BottleSort.UI = (function () {
   }
 
   function bindEvents() {
+    $("btn-resume").addEventListener("click", () => {
+      Sound.playClick();
+      Haptics.tap();
+      Sound.syncMusic();
+      const saved = Session.load(false);
+      if (saved) Router.navigate({ screen: "game", difficulty: saved.difficultyKey, isDaily: false });
+    });
+
     $("btn-play").addEventListener("click", () => {
       Sound.playClick();
       Haptics.tap();
-      showScreen("screen-difficulty");
+      Router.navigate({ screen: "difficulty" });
     });
 
     $("btn-daily").addEventListener("click", () => {
@@ -499,7 +579,7 @@ window.BottleSort.UI = (function () {
         return;
       }
       Sound.syncMusic();
-      beginGame("hard", true);
+      Router.navigate({ screen: "game", difficulty: "hard", isDaily: true });
     });
 
     $("btn-hint").addEventListener("click", handleHint);
@@ -508,7 +588,7 @@ window.BottleSort.UI = (function () {
     $("btn-diff-back").addEventListener("click", () => {
       Sound.playClick();
       Haptics.tap();
-      showScreen("screen-home");
+      Router.navigate({ screen: "home" });
     });
 
     $("btn-how-to").addEventListener("click", () => {
@@ -573,9 +653,10 @@ window.BottleSort.UI = (function () {
     $("btn-game-home").addEventListener("click", () => {
       Sound.playClick();
       Haptics.tap();
-      Game.stopTimer();
       const state = Game.getState();
-      showScreen(state && state.isDaily ? "screen-home" : "screen-difficulty");
+      Game.saveNow();
+      Game.stopTimer();
+      Router.navigate(state && state.isDaily ? { screen: "home" } : { screen: "difficulty" });
     });
 
     $("btn-game-restart").addEventListener("click", () => {
@@ -587,7 +668,8 @@ window.BottleSort.UI = (function () {
         showToast("Today's Daily Challenge is already completed!");
         return;
       }
-      beginGame(state.difficulty.key, state.isDaily);
+      Session.clear(state.isDaily);
+      mountGame(state.difficulty.key, state.isDaily, true);
     });
 
     $("btn-play-again").addEventListener("click", () => {
@@ -597,9 +679,10 @@ window.BottleSort.UI = (function () {
       const state = Game.getState();
       if (viewingCompletedDaily || (state && state.isDaily)) {
         viewingCompletedDaily = false;
-        showScreen("screen-difficulty");
+        Router.navigate({ screen: "difficulty" });
       } else if (state) {
-        beginGame(state.difficulty.key, false);
+        Session.clear(false);
+        mountGame(state.difficulty.key, false, true);
       }
     });
 
@@ -608,7 +691,7 @@ window.BottleSort.UI = (function () {
       Haptics.tap();
       viewingCompletedDaily = false;
       closeModal("modal-win");
-      showScreen("screen-home");
+      Router.navigate({ screen: "home" });
     });
 
     $("btn-share-result").addEventListener("click", () => {
@@ -621,8 +704,8 @@ window.BottleSort.UI = (function () {
         const r = stats.todayResult;
         const stars = "★".repeat(r.stars) + "☆".repeat(3 - r.stars);
         text = r.moves === 0
-          ? `🍀 MIRACLE 1ST TRY on Bottle Sort Daily (${Daily.getFormattedDate()})!\n🔥 Streak: ${stats.streak} day${stats.streak === 1 ? "" : "s"}\n${url}`
-          : `🍾 Bottle Sort Daily (${Daily.getFormattedDate()})\nSolved in ${r.moves} moves (${formatTime(r.seconds)}) · ${stars}\n🔥 Streak: ${stats.streak} day${stats.streak === 1 ? "" : "s"}\n${url}`;
+          ? `🍀 MIRACLE 1ST TRY on Bottle Sort Daily (${Daily.getFormattedDate()})!\n🔥 Streak: ${stats.streak} day${stats.streak === 1 ? "" : "s"}\n${url}#/daily`
+          : `🍾 Bottle Sort Daily (${Daily.getFormattedDate()})\nSolved in ${r.moves} moves (${formatTime(r.seconds)}) · ${stars}\n🔥 Streak: ${stats.streak} day${stats.streak === 1 ? "" : "s"}\n${url}#/daily`;
       } else {
         const state = Game.getState();
         if (!state) return;
@@ -630,8 +713,8 @@ window.BottleSort.UI = (function () {
         if (state.isDaily) {
           const { streak } = Daily.getStats();
           text = state.isFirstTryWin
-            ? `🍀 MIRACLE 1ST TRY on Bottle Sort Daily (${state.dailyDate})!\n🔥 Streak: ${streak} day${streak === 1 ? "" : "s"}\n${url}`
-            : `🍾 Bottle Sort Daily (${state.dailyDate})\nSolved in ${state.moves} moves (${formatTime(state.seconds)}) · ${stars}\n🔥 Streak: ${streak} day${streak === 1 ? "" : "s"}\n${url}`;
+            ? `🍀 MIRACLE 1ST TRY on Bottle Sort Daily (${state.dailyDate})!\n🔥 Streak: ${streak} day${streak === 1 ? "" : "s"}\n${url}#/daily`
+            : `🍾 Bottle Sort Daily (${state.dailyDate})\nSolved in ${state.moves} moves (${formatTime(state.seconds)}) · ${stars}\n🔥 Streak: ${streak} day${streak === 1 ? "" : "s"}\n${url}#/daily`;
         } else if (state.isFirstTryWin) {
           text = `🍀 MIRACLE 1ST TRY in Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)! Zero swaps!\n${url}`;
         } else {
@@ -651,16 +734,22 @@ window.BottleSort.UI = (function () {
         if (e.target === m) m.classList.remove("modal--open");
       });
     });
+
+    // Save exact timer & board if user switches apps or closes tab
+    window.addEventListener("pagehide", () => Game.saveNow());
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) Game.saveNow();
+    });
   }
 
   function init() {
     renderHomeShowcase();
-    renderHomeDailyButton();
     syncSettingsUI();
     History.init();
     bindEvents();
+    Router.init(handleRoute);
   }
 
   document.addEventListener("DOMContentLoaded", init);
-  return { beginGame };
+  return { mountGame };
 })();

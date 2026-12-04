@@ -1,7 +1,7 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.Game = (function () {
-  const { Config, Bottles, Storage, Daily } = window.BottleSort;
+  const { Config, Bottles, Storage, Daily, Session } = window.BottleSort;
 
   let state = null;
   let timerId = null;
@@ -33,6 +33,7 @@ window.BottleSort.Game = (function () {
     timerId = setInterval(() => {
       if (state && state.phase === "swapping") {
         state.seconds++;
+        Session.save(state);
         if (tickCallback) tickCallback(state.seconds);
       }
     }, 1000);
@@ -43,6 +44,10 @@ window.BottleSort.Game = (function () {
       clearInterval(timerId);
       timerId = null;
     }
+  }
+
+  function saveNow() {
+    if (state && state.phase !== "won") Session.save(state);
   }
 
   function startRound(difficultyKey, onTick, options = {}) {
@@ -88,6 +93,35 @@ window.BottleSort.Game = (function () {
       history: []
     };
 
+    Session.save(state);
+    return state;
+  }
+
+  function restoreRound(saved, onTick) {
+    stopTimer();
+    tickCallback = onTick || null;
+
+    const diff = Config.DIFFICULTIES[saved.difficultyKey] || Config.DIFFICULTIES.medium;
+    state = {
+      difficulty: diff,
+      isDaily: Boolean(saved.isDaily),
+      dailyDate: saved.dailyDate || (saved.isDaily ? Daily.getFormattedDate() : null),
+      secretOrder: [...saved.secretOrder],
+      slots: [...saved.slots],
+      lockedSlots: [...(saved.lockedSlots || [])],
+      hintsLeft: saved.hintsLeft ?? (diff.maxHints || 1),
+      hintsUsed: saved.hintsUsed || 0,
+      tray: [...(saved.tray || [])],
+      phase: saved.phase || "placing",
+      moves: saved.moves || 0,
+      correctCount: saved.correctCount ?? null,
+      prevCorrectCount: saved.prevCorrectCount ?? null,
+      seconds: saved.seconds || 0,
+      isFirstTryWin: false,
+      history: Array.isArray(saved.history) ? [...saved.history] : []
+    };
+
+    if (state.phase === "swapping") startTimer();
     return state;
   }
 
@@ -101,10 +135,13 @@ window.BottleSort.Game = (function () {
 
   function finalizeIfWon() {
     if (state.correctCount !== state.difficulty.count) {
+      Session.save(state);
       return { won: false, isNewBest: false, dailyOutcome: null };
     }
     state.phase = "won";
     stopTimer();
+    Session.clear(state.isDaily);
+
     if (state.isDaily) {
       return {
         won: true,
@@ -149,6 +186,7 @@ window.BottleSort.Game = (function () {
       if (state.correctCount === state.difficulty.count) {
         state.phase = "won";
         state.isFirstTryWin = true;
+        Session.clear(state.isDaily);
         won = true;
         isFirstTryWin = true;
         if (state.isDaily) {
@@ -158,8 +196,11 @@ window.BottleSort.Game = (function () {
         }
       } else {
         state.phase = "swapping";
+        Session.save(state);
         startTimer();
       }
+    } else {
+      Session.save(state);
     }
 
     return {
@@ -216,9 +257,9 @@ window.BottleSort.Game = (function () {
     });
 
     if (state.correctCount === state.difficulty.count) {
-      // Only reachable if user manually placed every bottle except the last one correctly
       state.phase = "won";
       state.isFirstTryWin = true;
+      Session.clear(state.isDaily);
       const dailyOutcome = state.isDaily ? Daily.recordWin(0, 0, 3) : null;
       const luckyCount = state.isDaily ? 0 : Storage.recordLuckyWin(state.difficulty.key);
       return {
@@ -232,6 +273,7 @@ window.BottleSort.Game = (function () {
     }
 
     state.phase = "swapping";
+    Session.save(state);
     startTimer();
 
     return {
@@ -331,6 +373,8 @@ window.BottleSort.Game = (function () {
 
   return {
     startRound,
+    restoreRound,
+    saveNow,
     placeBottle,
     autoPlaceRemaining,
     swapSlots,

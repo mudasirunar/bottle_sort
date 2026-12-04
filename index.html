@@ -11,12 +11,12 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 
   <!-- Modular Styles -->
-  <link rel="stylesheet" href="./css/base.css?v=0.2.2" />
-  <link rel="stylesheet" href="./css/screens.css?v=0.2.2" />
-  <link rel="stylesheet" href="./css/board.css?v=0.2.2" />
-  <link rel="stylesheet" href="./css/animations.css?v=0.2.2" />
-  <link rel="stylesheet" href="./css/history.css?v=0.2.2" />
-  <link rel="stylesheet" href="./css/themes.css?v=0.2.2" />
+  <link rel="stylesheet" href="./css/base.css?v=0.3.0" />
+  <link rel="stylesheet" href="./css/screens.css?v=0.3.0" />
+  <link rel="stylesheet" href="./css/board.css?v=0.3.0" />
+  <link rel="stylesheet" href="./css/animations.css?v=0.3.0" />
+  <link rel="stylesheet" href="./css/history.css?v=0.3.0" />
+  <link rel="stylesheet" href="./css/themes.css?v=0.3.0" />
 </head>
 <body data-theme="wood">
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -25,14 +25,23 @@
     <!-- ==================== HOME SCREEN ==================== -->
     <section id="screen-home" class="screen screen--active" aria-label="Home">
       <div class="home-card">
-        <div class="brand-badge">v0.2.2</div>
+        <div class="brand-badge">v0.3.0</div>
         <h1 class="game-title">Bottle Sort</h1>
         <p class="game-subtitle">Crack the hidden order inside the mystery box.</p>
 
         <div id="home-bottle-showcase" class="bottle-showcase" aria-hidden="true"></div>
 
         <div class="home-actions">
+          <button id="btn-resume" class="btn btn--resume hidden" type="button">
+            <span class="daily-btn-left">
+              <span id="resume-btn-title" class="daily-btn-title">▶ Resume Classic</span>
+              <span id="resume-btn-sub" class="daily-btn-sub">Continue where you left off</span>
+            </span>
+            <span id="resume-btn-pill" class="daily-streak-pill">00:00</span>
+          </button>
+
           <button id="btn-play" class="btn btn--primary btn--lg">Play Classic</button>
+
           <button id="btn-daily" class="btn btn--daily" type="button">
             <span class="daily-btn-left">
               <span id="daily-btn-title" class="daily-btn-title">Daily Challenge</span>
@@ -40,6 +49,7 @@
             </span>
             <span id="daily-streak-pill" class="daily-streak-pill">🔥 0</span>
           </button>
+
           <div class="home-actions-row">
             <button id="btn-how-to" class="btn btn--secondary">How to Play</button>
             <button id="btn-settings" class="btn btn--secondary">Settings</button>
@@ -206,7 +216,7 @@
         <li><strong>Place your bottles:</strong> Tap bottles into slots manually, or press <strong>⚡ Auto-Place</strong> to jump straight in.</li>
         <li><strong>Read the clue:</strong> Once all slots are filled, the timer starts and you see how many bottles are in the exact right position.</li>
         <li><strong>Swap &amp; deduce:</strong> Tap any two bottles to swap them. Use <strong>💡 Hint</strong> to lock 1 correct bottle in place (+2 moves).</li>
-        <li><strong>Daily Challenge:</strong> Everyone gets the same 6-bottle order each day—build your streak and share your score!</li>
+        <li><strong>Auto-Save:</strong> Leave or refresh anytime—your board, moves, history, and timer stay saved automatically!</li>
       </ol>
     </div>
   </div>
@@ -241,15 +251,17 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Modular Scripts (in dependency order) -->
-  <script src="./js/config.js?v=0.2.2" defer></script>
-  <script src="./js/storage.js?v=0.2.2" defer></script>
-  <script src="./js/haptics.js?v=0.2.2" defer></script>
-  <script src="./js/bottles.js?v=0.2.2" defer></script>
-  <script src="./js/sound.js?v=0.2.2" defer></script>
-  <script src="./js/daily.js?v=0.2.2" defer></script>
-  <script src="./js/game.js?v=0.2.2" defer></script>
-  <script src="./js/effects.js?v=0.2.2" defer></script>
-  <script src="./js/history.js?v=0.2.2" defer></script>
-  <script src="./js/ui.js?v=0.2.2" defer></script>
+  <script src="./js/config.js?v=0.3.0" defer></script>
+  <script src="./js/storage.js?v=0.3.0" defer></script>
+  <script src="./js/haptics.js?v=0.3.0" defer></script>
+  <script src="./js/bottles.js?v=0.3.0" defer></script>
+  <script src="./js/sound.js?v=0.3.0" defer></script>
+  <script src="./js/daily.js?v=0.3.0" defer></script>
+  <script src="./js/session.js?v=0.3.0" defer></script>
+  <script src="./js/router.js?v=0.3.0" defer></script>
+  <script src="./js/game.js?v=0.3.0" defer></script>
+  <script src="./js/effects.js?v=0.3.0" defer></script>
+  <script src="./js/history.js?v=0.3.0" defer></script>
+  <script src="./js/ui.js?v=0.3.0" defer></script>
 </body>
 </html>
