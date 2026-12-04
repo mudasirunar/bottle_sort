@@ -2,6 +2,7 @@ window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.Storage = (function () {
   const { STORAGE_KEYS, DEFAULT_SETTINGS } = window.BottleSort.Config;
+  const LUCKY_KEY = "bottle_sort_lucky_wins_v1";
 
   function getSettings() {
     try {
@@ -30,8 +31,7 @@ window.BottleSort.Storage = (function () {
   }
 
   function getBestScore(difficultyKey) {
-    const scores = getScores();
-    return scores[difficultyKey] || null;
+    return getScores()[difficultyKey] || null;
   }
 
   function saveBestScore(difficultyKey, moves, seconds) {
@@ -53,13 +53,46 @@ window.BottleSort.Storage = (function () {
     return isNewBest;
   }
 
+  function getLuckyMap() {
+    try {
+      const raw = localStorage.getItem(LUCKY_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function getLuckyWins(difficultyKey) {
+    return getLuckyMap()[difficultyKey] || 0;
+  }
+
+  function recordLuckyWin(difficultyKey) {
+    const map = getLuckyMap();
+    map[difficultyKey] = (map[difficultyKey] || 0) + 1;
+    try {
+      localStorage.setItem(LUCKY_KEY, JSON.stringify(map));
+    } catch {
+      // Ignore
+    }
+    return map[difficultyKey];
+  }
+
   function clearScores() {
     try {
       localStorage.removeItem(STORAGE_KEYS.SCORES);
+      localStorage.removeItem(LUCKY_KEY);
     } catch {
       // Ignore
     }
   }
 
-  return { getSettings, saveSettings, getBestScore, saveBestScore, clearScores };
+  return {
+    getSettings,
+    saveSettings,
+    getBestScore,
+    saveBestScore,
+    getLuckyWins,
+    recordLuckyWin,
+    clearScores
+  };
 })();

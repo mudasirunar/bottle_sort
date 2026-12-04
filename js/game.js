@@ -5,6 +5,7 @@ window.BottleSort.Game = (function () {
 
   let state = null;
   let timerId = null;
+  let tickCallback = null;
 
   function shuffle(arr) {
     const copy = [...arr];
@@ -27,6 +28,16 @@ window.BottleSort.Game = (function () {
     return matches;
   }
 
+  function startTimer() {
+    if (timerId) return;
+    timerId = setInterval(() => {
+      if (state && state.phase === "swapping") {
+        state.seconds++;
+        if (tickCallback) tickCallback(state.seconds);
+      }
+    }, 1000);
+  }
+
   function stopTimer() {
     if (timerId) {
       clearInterval(timerId);
@@ -36,6 +47,8 @@ window.BottleSort.Game = (function () {
 
   function startRound(difficultyKey, onTick) {
     stopTimer();
+    tickCallback = onTick || null;
+
     const diff = Config.DIFFICULTIES[difficultyKey] || Config.DIFFICULTIES.medium;
     const ids = Bottles.getSubset(diff.count).map((b) => b.id);
 
@@ -54,15 +67,9 @@ window.BottleSort.Game = (function () {
       moves: 0,
       correctCount: null,
       prevCorrectCount: null,
-      seconds: 0
+      seconds: 0,
+      isFirstTryWin: false
     };
-
-    timerId = setInterval(() => {
-      if (state && state.phase !== "won") {
-        state.seconds++;
-        if (onTick) onTick(state.seconds);
-      }
-    }, 1000);
 
     return state;
   }
@@ -79,7 +86,8 @@ window.BottleSort.Game = (function () {
 
     const allPlaced = state.tray.length === 0;
     let won = false;
-    let isNewBest = false;
+    let isFirstTryWin = false;
+    let luckyCount = 0;
 
     if (allPlaced) {
       state.correctCount = countMatches(state.slots, state.secretOrder);
@@ -87,15 +95,24 @@ window.BottleSort.Game = (function () {
 
       if (state.correctCount === state.difficulty.count) {
         state.phase = "won";
-        stopTimer();
+        state.isFirstTryWin = true;
         won = true;
-        isNewBest = Storage.saveBestScore(state.difficulty.key, state.moves, state.seconds);
+        isFirstTryWin = true;
+        luckyCount = Storage.recordLuckyWin(state.difficulty.key);
       } else {
         state.phase = "swapping";
+        startTimer();
       }
     }
 
-    return { allPlaced, correctCount: state.correctCount, won, isNewBest };
+    return {
+      allPlaced,
+      correctCount: state.correctCount,
+      won,
+      isNewBest: false,
+      isFirstTryWin,
+      luckyCount
+    };
   }
 
   function swapSlots(indexA, indexB) {
@@ -117,7 +134,14 @@ window.BottleSort.Game = (function () {
       isNewBest = Storage.saveBestScore(state.difficulty.key, state.moves, state.seconds);
     }
 
-    return { correctCount: state.correctCount, delta, won, isNewBest };
+    return {
+      correctCount: state.correctCount,
+      delta,
+      won,
+      isNewBest,
+      isFirstTryWin: false,
+      luckyCount: 0
+    };
   }
 
   function getStars() {

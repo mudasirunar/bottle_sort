@@ -13,15 +13,12 @@ window.BottleSort.Sound = (function () {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) ctx = new AudioCtx();
     }
-    if (ctx && ctx.state === "suspended") {
-      ctx.resume();
-    }
+    if (ctx && ctx.state === "suspended") ctx.resume();
     return ctx;
   }
 
   function tone(freq, duration, type = "sine", volume = 0.14, delay = 0) {
-    const settings = Storage.getSettings();
-    if (!settings.sfx) return;
+    if (!Storage.getSettings().sfx) return;
     const audio = ensureContext();
     if (!audio) return;
 
@@ -41,10 +38,9 @@ window.BottleSort.Sound = (function () {
     osc.stop(now + duration + 0.02);
   }
 
-  function vibrate(ms) {
-    const settings = Storage.getSettings();
-    if (settings.haptics && navigator.vibrate) {
-      navigator.vibrate(ms);
+  function vibrate(pattern) {
+    if (Storage.getSettings().haptics && navigator.vibrate) {
+      navigator.vibrate(pattern);
     }
   }
 
@@ -88,10 +84,16 @@ window.BottleSort.Sound = (function () {
     vibrate([30, 40, 60]);
   }
 
+  function playMiracleWin() {
+    const arpeggio = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0];
+    arpeggio.forEach((n, i) => tone(n, 0.36, "triangle", 0.16, i * 0.09));
+    tone(523.25, 0.7, "sine", 0.12, 0.55);
+    tone(1046.5, 0.7, "sine", 0.12, 0.55);
+    vibrate([40, 30, 40, 30, 90]);
+  }
+
   function startMusic() {
-    if (musicInterval) return;
-    const settings = Storage.getSettings();
-    if (!settings.music) return;
+    if (musicInterval || !Storage.getSettings().music) return;
     const audio = ensureContext();
     if (!audio) return;
 
@@ -124,11 +126,8 @@ window.BottleSort.Sound = (function () {
   }
 
   function syncMusic() {
-    if (Storage.getSettings().music) {
-      startMusic();
-    } else {
-      stopMusic();
-    }
+    if (Storage.getSettings().music) startMusic();
+    else stopMusic();
   }
 
   return {
@@ -138,6 +137,7 @@ window.BottleSort.Sound = (function () {
     playSwap,
     playFeedback,
     playWin,
+    playMiracleWin,
     startMusic,
     stopMusic,
     syncMusic

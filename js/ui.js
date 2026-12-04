@@ -42,6 +42,7 @@ window.BottleSort.UI = (function () {
     grid.innerHTML = "";
     Object.values(Config.DIFFICULTIES).forEach((diff) => {
       const best = Storage.getBestScore(diff.key);
+      const lucky = Storage.getLuckyWins(diff.key);
       const card = document.createElement("button");
       card.className = "diff-card";
       card.innerHTML = `
@@ -49,6 +50,7 @@ window.BottleSort.UI = (function () {
         <span class="diff-card__title">${diff.label}</span>
         <span class="diff-card__meta">${diff.count} Bottles</span>
         <span class="diff-card__best">${best ? `Best: ${best.moves} moves` : "No record yet"}</span>
+        ${lucky > 0 ? `<span class="diff-card__lucky">🍀 1st-Try Luck: ${lucky}</span>` : ""}
       `;
       card.addEventListener("click", () => {
         Sound.playClick();
@@ -74,7 +76,7 @@ window.BottleSort.UI = (function () {
     $("hud-correct").textContent = "—";
     $("hud-delta").textContent = "Place all bottles";
     $("hud-delta").className = "hud-delta";
-    $("mystery-crate").classList.remove("mystery-crate--revealed");
+    $("mystery-crate").classList.remove("mystery-crate--revealed", "mystery-crate--miracle");
 
     document.documentElement.style.setProperty("--bottle-count", state.difficulty.count);
     renderSecretSlots(state);
@@ -83,8 +85,7 @@ window.BottleSort.UI = (function () {
   }
 
   function renderSecretSlots(state) {
-    const container = $("secret-slots");
-    container.innerHTML = state.secretOrder
+    $("secret-slots").innerHTML = state.secretOrder
       .map(
         (id, i) => `
           <div class="slot">
@@ -128,7 +129,6 @@ window.BottleSort.UI = (function () {
       slotsEl.appendChild(slot);
     });
 
-    // Phase 1 Bottle Tray
     const trayWrap = $("bottle-tray-wrap");
     const trayEl = $("bottle-tray");
     if (state.phase === "placing") {
@@ -150,12 +150,14 @@ window.BottleSort.UI = (function () {
       });
       $("stage-hint").textContent = selectedTrayId
         ? "Now tap any highlighted slot on top of the box!"
-        : "Tap a bottle below to pick it up.";
+        : "Tap a bottle below to pick it up. Timer starts once all are placed.";
     } else {
       trayWrap.classList.add("tray-wrap--hidden");
       $("stage-hint").textContent =
         state.phase === "won"
-          ? "All bottles matched! Mystery crate unlocked!"
+          ? state.isFirstTryWin
+            ? "UNBELIEVABLE! Sorted on the very first try!"
+            : "All bottles matched! Mystery crate unlocked!"
           : selectedSlotIndex !== null
             ? "Tap another bottle to swap positions."
             : "Tap any two bottles to swap — auto-checks every move.";
@@ -175,7 +177,6 @@ window.BottleSort.UI = (function () {
     const state = Game.getState();
     if (!state || state.phase === "won") return;
 
-    // Phase 1: Placing bottles
     if (state.phase === "placing") {
       if (!selectedTrayId || state.slots[slotIndex] !== null) return;
       const result = Game.placeBottle(selectedTrayId, slotIndex);
@@ -185,12 +186,17 @@ window.BottleSort.UI = (function () {
 
       if (result && result.allPlaced) {
         updateCorrectHud(result.correctCount, state.difficulty.count, null);
-        if (result.won) triggerWin(result.isNewBest);
+        if (result.won) {
+          triggerWin({
+            isNewBest: false,
+            isFirstTryWin: result.isFirstTryWin,
+            luckyCount: result.luckyCount
+          });
+        }
       }
       return;
     }
 
-    // Phase 2: Swapping bottles
     if (selectedSlotIndex === null) {
       selectedSlotIndex = slotIndex;
       Sound.playPickup();
@@ -222,7 +228,11 @@ window.BottleSort.UI = (function () {
       if (result) {
         updateCorrectHud(result.correctCount, state.difficulty.count, result.delta);
         if (result.won) {
-          triggerWin(result.isNewBest);
+          triggerWin({
+            isNewBest: result.isNewBest,
+            isFirstTryWin: false,
+            luckyCount: 0
+          });
         } else {
           Sound.playFeedback(result.delta);
         }
@@ -235,8 +245,8 @@ window.BottleSort.UI = (function () {
     const deltaEl = $("hud-delta");
 
     if (delta === null) {
-      deltaEl.textContent = "First check!";
-      deltaEl.className = "hud-delta hud-delta--same";
+      deltaEl.textContent = correct === total ? "1ST TRY!" : "Timer started!";
+      deltaEl.className = correct === total ? "hud-delta hud-delta--up" : "hud-delta hud-delta--same";
     } else if (delta > 0) {
       deltaEl.textContent = `+${delta} Warmer!`;
       deltaEl.className = "hud-delta hud-delta--up";
@@ -251,21 +261,42 @@ window.BottleSort.UI = (function () {
     Effects.pulseHud($("hud-correct-box"));
   }
 
-  function triggerWin(isNewBest) {
+  function triggerWin({ isNewBest, isFirstTryWin, luckyCount }) {
     const state = Game.getState();
-    $("mystery-crate").classList.add("mystery-crate--revealed");
-    Sound.playWin();
-    Effects.launchConfetti();
+    const crate = $("mystery-crate");
+    const modalCard = $("modal-win").querySelector(".modal-card");
+
+    crate.classList.add("mystery-crate--revealed");
+    modalCard.classList.toggle("modal-card--miracle", isFirstTryWin);
+
+    if (isFirstTryWin) {
+      crate.classList.add("mystery-crate--miracle");
+      Sound.playMiracleWin();
+      Effects.launchMiracleCelebration();
+    } else {
+      Sound.playWin();
+      Effects.launchConfetti();
+    }
 
     setTimeout(() => {
-      const stars = Game.getStars();
-      $("win-stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+      if (isFirstTryWin) {
+        $("win-stars").textContent = "✦ 🍀 ✦";
+        $("win-title").textContent = "Miracle 1st Try!";
+        $("win-best-badge").textContent = `Lucky 1st-Try #${luckyCount} (Saved Separately)`;
+        $("win-best-badge").classList.remove("hidden");
+      } else {
+        const stars = Game.getStars();
+        $("win-stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+        $("win-title").textContent = "Box Unlocked!";
+        $("win-best-badge").textContent = "New Best Score!";
+        $("win-best-badge").classList.toggle("hidden", !isNewBest);
+      }
+
       $("win-difficulty").textContent = `${state.difficulty.label} · ${state.difficulty.count} Bottles`;
       $("win-moves").textContent = state.moves;
       $("win-time").textContent = formatTime(state.seconds);
-      $("win-best-badge").classList.toggle("hidden", !isNewBest);
       openModal("modal-win");
-    }, 1250);
+    }, isFirstTryWin ? 1550 : 1250);
   }
 
   function syncSettingsUI() {
@@ -356,7 +387,10 @@ window.BottleSort.UI = (function () {
     $("btn-share-result").addEventListener("click", () => {
       const state = Game.getState();
       if (!state) return;
-      const text = `🍾 Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)\nSolved in ${state.moves} moves (${formatTime(state.seconds)})!`;
+      const text = state.isFirstTryWin
+        ? `🍀 MIRACLE 1ST TRY in Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)! Zero swaps!`
+        : `🍾 Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)\nSolved in ${state.moves} moves (${formatTime(state.seconds)})!`;
+
       if (navigator.clipboard) {
         navigator.clipboard.writeText(text).then(() => showToast("Result copied to clipboard!"));
       } else {
@@ -364,7 +398,6 @@ window.BottleSort.UI = (function () {
       }
     });
 
-    // Close modals when clicking backdrop
     document.querySelectorAll(".modal").forEach((m) => {
       m.addEventListener("click", (e) => {
         if (e.target === m) m.classList.remove("modal--open");
