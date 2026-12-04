@@ -11,12 +11,12 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 
   <!-- Modular Styles -->
-  <link rel="stylesheet" href="./css/base.css?v=0.2.0" />
-  <link rel="stylesheet" href="./css/screens.css?v=0.2.0" />
-  <link rel="stylesheet" href="./css/board.css?v=0.2.0" />
-  <link rel="stylesheet" href="./css/animations.css?v=0.2.0" />
-  <link rel="stylesheet" href="./css/history.css?v=0.2.0" />
-  <link rel="stylesheet" href="./css/themes.css?v=0.2.0" />
+  <link rel="stylesheet" href="./css/base.css?v=0.2.1" />
+  <link rel="stylesheet" href="./css/screens.css?v=0.2.1" />
+  <link rel="stylesheet" href="./css/board.css?v=0.2.1" />
+  <link rel="stylesheet" href="./css/animations.css?v=0.2.1" />
+  <link rel="stylesheet" href="./css/history.css?v=0.2.1" />
+  <link rel="stylesheet" href="./css/themes.css?v=0.2.1" />
 </head>
 <body data-theme="wood">
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -25,7 +25,7 @@
     <!-- ==================== HOME SCREEN ==================== -->
     <section id="screen-home" class="screen screen--active" aria-label="Home">
       <div class="home-card">
-        <div class="brand-badge">v0.2.0</div>
+        <div class="brand-badge">v0.2.1</div>
         <h1 class="game-title">Bottle Sort</h1>
         <p class="game-subtitle">Crack the hidden order inside the mystery box.</p>
 
@@ -154,7 +154,7 @@
         <div class="setting-item setting-item--column">
           <div>
             <strong>Crate Theme</strong>
-            <span>Choose your mystery box style</span>
+            <span>Choose your game atmosphere</span>
           </div>
           <div id="theme-picker" class="theme-picker">
             <button type="button" class="theme-chip" data-theme-choice="wood">🪵<span>Wood</span></button>
@@ -179,7 +179,7 @@
           <input type="checkbox" id="toggle-music" class="switch" />
         </label>
 
-        <label class="setting-item">
+        <label id="setting-haptics-row" class="setting-item">
           <div>
             <strong>Vibration (Mobile)</strong>
             <span>Subtle haptic tap feedback</span>
@@ -241,14 +241,15 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Modular Scripts (in dependency order) -->
-  <script src="./js/config.js?v=0.2.0" defer></script>
-  <script src="./js/storage.js?v=0.2.0" defer></script>
-  <script src="./js/bottles.js?v=0.2.0" defer></script>
-  <script src="./js/sound.js?v=0.2.0" defer></script>
-  <script src="./js/daily.js?v=0.2.0" defer></script>
-  <script src="./js/game.js?v=0.2.0" defer></script>
-  <script src="./js/effects.js?v=0.2.0" defer></script>
-  <script src="./js/history.js?v=0.2.0" defer></script>
-  <script src="./js/ui.js?v=0.2.0" defer></script>
+  <script src="./js/config.js?v=0.2.1" defer></script>
+  <script src="./js/storage.js?v=0.2.1" defer></script>
+  <script src="./js/haptics.js?v=0.2.1" defer></script>
+  <script src="./js/bottles.js?v=0.2.1" defer></script>
+  <script src="./js/sound.js?v=0.2.1" defer></script>
+  <script src="./js/daily.js?v=0.2.1" defer></script>
+  <script src="./js/game.js?v=0.2.1" defer></script>
+  <script src="./js/effects.js?v=0.2.1" defer></script>
+  <script src="./js/history.js?v=0.2.1" defer></script>
+  <script src="./js/ui.js?v=0.2.1" defer></script>
 </body>
 </html>

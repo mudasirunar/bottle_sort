@@ -1,7 +1,7 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.UI = (function () {
-  const { Config, Storage, Bottles, Sound, Daily, Game, Effects, History } = window.BottleSort;
+  const { Config, Storage, Haptics, Bottles, Sound, Daily, Game, Effects, History } = window.BottleSort;
 
   const $ = (id) => document.getElementById(id);
 
@@ -103,6 +103,7 @@ window.BottleSort.UI = (function () {
       `;
       card.addEventListener("click", () => {
         Sound.playClick();
+        Haptics.tap();
         Sound.syncMusic();
         beginGame(diff.key, false);
       });
@@ -243,8 +244,13 @@ window.BottleSort.UI = (function () {
   function handleTrayTap(bottleId) {
     if (isAnimating) return;
     selectedTrayId = selectedTrayId === bottleId ? null : bottleId;
-    if (selectedTrayId) Sound.playPickup();
-    else Sound.playClick();
+    if (selectedTrayId) {
+      Sound.playPickup();
+      Haptics.pickup();
+    } else {
+      Sound.playClick();
+      Haptics.tap();
+    }
     renderBoard(Game.getState());
   }
 
@@ -286,6 +292,7 @@ window.BottleSort.UI = (function () {
 
     isAnimating = true;
     Sound.playAutoPlace(flights.length);
+    Haptics.autoPlace();
 
     Effects.animateAutoPlace(flights, () => {
       isAnimating = false;
@@ -305,6 +312,7 @@ window.BottleSort.UI = (function () {
       const result = Game.placeBottle(selectedTrayId, slotIndex);
       selectedTrayId = null;
       Sound.playPlace();
+      Haptics.place();
       renderBoard(state, [slotIndex]);
 
       if (result && result.allPlaced) {
@@ -315,6 +323,7 @@ window.BottleSort.UI = (function () {
     }
 
     if (state.lockedSlots.includes(slotIndex)) {
+      Haptics.locked();
       showToast("That bottle is already locked in place!");
       return;
     }
@@ -322,6 +331,7 @@ window.BottleSort.UI = (function () {
     if (selectedSlotIndex === null) {
       selectedSlotIndex = slotIndex;
       Sound.playPickup();
+      Haptics.pickup();
       renderBoard(state);
       return;
     }
@@ -329,6 +339,7 @@ window.BottleSort.UI = (function () {
     if (selectedSlotIndex === slotIndex) {
       selectedSlotIndex = null;
       Sound.playClick();
+      Haptics.tap();
       renderBoard(state);
       return;
     }
@@ -341,6 +352,7 @@ window.BottleSort.UI = (function () {
 
     const slotEls = $("user-slots").children;
     Sound.playSwap();
+    Haptics.swap();
 
     Effects.animateSwap(slotEls[fromIdx], slotEls[toIdx], () => {
       const result = Game.swapSlots(fromIdx, toIdx);
@@ -350,8 +362,12 @@ window.BottleSort.UI = (function () {
 
       if (result) {
         updateCorrectHud(result.correctCount, state.difficulty.count, result.delta);
-        if (result.won) triggerWin(result);
-        else Sound.playFeedback(result.delta);
+        if (result.won) {
+          triggerWin(result);
+        } else {
+          Sound.playFeedback(result.delta);
+          Haptics.feedback(result.delta);
+        }
       }
     });
   }
@@ -368,6 +384,7 @@ window.BottleSort.UI = (function () {
 
     const slotEls = $("user-slots").children;
     Sound.playHint();
+    Haptics.hint();
 
     Effects.animateSwap(slotEls[pair.sourceIdx], slotEls[pair.targetIdx], () => {
       const result = Game.applyHint(pair.targetIdx, pair.sourceIdx);
@@ -415,9 +432,11 @@ window.BottleSort.UI = (function () {
     if (isFirstTryWin) {
       crate.classList.add("mystery-crate--miracle");
       Sound.playMiracleWin();
+      Haptics.miracle();
       Effects.launchMiracleCelebration();
     } else {
       Sound.playWin();
+      Haptics.win();
       Effects.launchConfetti();
     }
 
@@ -459,6 +478,7 @@ window.BottleSort.UI = (function () {
     $("toggle-sfx").checked = s.sfx;
     $("toggle-music").checked = s.music;
     $("toggle-haptics").checked = s.haptics;
+    $("setting-haptics-row").classList.toggle("hidden", !Haptics.shouldShowSetting());
     $("btn-quick-sound").textContent = s.sfx || s.music ? "🔊" : "🔇";
     applyTheme(s.theme);
   }
@@ -466,11 +486,13 @@ window.BottleSort.UI = (function () {
   function bindEvents() {
     $("btn-play").addEventListener("click", () => {
       Sound.playClick();
+      Haptics.tap();
       showScreen("screen-difficulty");
     });
 
     $("btn-daily").addEventListener("click", () => {
       Sound.playClick();
+      Haptics.tap();
       const stats = Daily.getStats();
       if (stats.completedToday) {
         openCompletedDailyModal();
@@ -485,17 +507,20 @@ window.BottleSort.UI = (function () {
 
     $("btn-diff-back").addEventListener("click", () => {
       Sound.playClick();
+      Haptics.tap();
       showScreen("screen-home");
     });
 
     $("btn-how-to").addEventListener("click", () => {
       Sound.playClick();
+      Haptics.tap();
       openModal("modal-howto");
     });
     $("btn-close-howto").addEventListener("click", () => closeModal("modal-howto"));
 
     $("btn-settings").addEventListener("click", () => {
       Sound.playClick();
+      Haptics.tap();
       syncSettingsUI();
       openModal("modal-settings");
     });
@@ -508,6 +533,7 @@ window.BottleSort.UI = (function () {
         Storage.saveSettings({ ...s, theme });
         applyTheme(theme);
         Sound.playClick();
+        Haptics.tap();
       });
     });
 
@@ -524,6 +550,7 @@ window.BottleSort.UI = (function () {
         Sound.syncMusic();
         syncSettingsUI();
         Sound.playClick();
+        if (id === "toggle-haptics" && updated.haptics) Haptics.pickup();
       });
     });
 
@@ -533,16 +560,19 @@ window.BottleSort.UI = (function () {
       Storage.saveSettings({ ...s, sfx: !muteAll, music: false });
       Sound.syncMusic();
       syncSettingsUI();
+      Haptics.tap();
     });
 
     $("btn-reset-scores").addEventListener("click", () => {
       Storage.clearScores();
       renderDifficultyGrid();
+      Haptics.tap();
       showToast("Best scores cleared");
     });
 
     $("btn-game-home").addEventListener("click", () => {
       Sound.playClick();
+      Haptics.tap();
       Game.stopTimer();
       const state = Game.getState();
       showScreen(state && state.isDaily ? "screen-home" : "screen-difficulty");
@@ -550,6 +580,7 @@ window.BottleSort.UI = (function () {
 
     $("btn-game-restart").addEventListener("click", () => {
       Sound.playClick();
+      Haptics.tap();
       const state = Game.getState();
       if (!state) return;
       if (state.isDaily && Daily.getStats().completedToday) {
@@ -561,6 +592,7 @@ window.BottleSort.UI = (function () {
 
     $("btn-play-again").addEventListener("click", () => {
       Sound.playClick();
+      Haptics.tap();
       closeModal("modal-win");
       const state = Game.getState();
       if (viewingCompletedDaily || (state && state.isDaily)) {
@@ -573,12 +605,14 @@ window.BottleSort.UI = (function () {
 
     $("btn-win-home").addEventListener("click", () => {
       Sound.playClick();
+      Haptics.tap();
       viewingCompletedDaily = false;
       closeModal("modal-win");
       showScreen("screen-home");
     });
 
     $("btn-share-result").addEventListener("click", () => {
+      Haptics.tap();
       const url = "https://mudasirunar.github.io/bottle_sort/";
       let text;
 
