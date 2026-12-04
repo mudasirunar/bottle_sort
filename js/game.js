@@ -1,7 +1,7 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.Game = (function () {
-  const { Config, Bottles, Storage } = window.BottleSort;
+  const { Config, Bottles, Storage, Daily } = window.BottleSort;
 
   let state = null;
   let timerId = null;
@@ -45,21 +45,34 @@ window.BottleSort.Game = (function () {
     }
   }
 
-  function startRound(difficultyKey, onTick) {
+  function startRound(difficultyKey, onTick, options = {}) {
     stopTimer();
     tickCallback = onTick || null;
 
-    const diff = Config.DIFFICULTIES[difficultyKey] || Config.DIFFICULTIES.medium;
+    const isDaily = Boolean(options.isDaily);
+    const diff = isDaily
+      ? Config.DIFFICULTIES.hard
+      : Config.DIFFICULTIES[difficultyKey] || Config.DIFFICULTIES.medium;
     const ids = Bottles.getSubset(diff.count).map((b) => b.id);
 
-    const secretOrder = shuffle(ids);
-    let tray = shuffle(ids);
-    while (arraysEqual(tray, secretOrder)) {
+    let secretOrder;
+    let tray;
+
+    if (isDaily) {
+      secretOrder = Daily.getDailyOrder(ids);
+      tray = Daily.getDailyTray(ids, secretOrder);
+    } else {
+      secretOrder = shuffle(ids);
       tray = shuffle(ids);
+      while (arraysEqual(tray, secretOrder)) {
+        tray = shuffle(ids);
+      }
     }
 
     state = {
       difficulty: diff,
+      isDaily,
+      dailyDate: isDaily ? Daily.getFormattedDate() : null,
       secretOrder,
       slots: Array(diff.count).fill(null),
       tray,
@@ -73,6 +86,14 @@ window.BottleSort.Game = (function () {
     };
 
     return state;
+  }
+
+  function getStars() {
+    if (!state) return 3;
+    const { star3, star2 } = state.difficulty;
+    if (state.moves <= star3) return 3;
+    if (state.moves <= star2) return 2;
+    return 1;
   }
 
   function placeBottle(bottleId, slotIndex) {
@@ -89,6 +110,7 @@ window.BottleSort.Game = (function () {
     let won = false;
     let isFirstTryWin = false;
     let luckyCount = 0;
+    let dailyOutcome = null;
 
     if (allPlaced) {
       state.correctCount = countMatches(state.slots, state.secretOrder);
@@ -106,7 +128,11 @@ window.BottleSort.Game = (function () {
         state.isFirstTryWin = true;
         won = true;
         isFirstTryWin = true;
-        luckyCount = Storage.recordLuckyWin(state.difficulty.key);
+        if (state.isDaily) {
+          dailyOutcome = Daily.recordWin(0, 0, 3);
+        } else {
+          luckyCount = Storage.recordLuckyWin(state.difficulty.key);
+        }
       } else {
         state.phase = "swapping";
         startTimer();
@@ -119,7 +145,8 @@ window.BottleSort.Game = (function () {
       won,
       isNewBest: false,
       isFirstTryWin,
-      luckyCount
+      luckyCount,
+      dailyOutcome
     };
   }
 
@@ -142,12 +169,17 @@ window.BottleSort.Game = (function () {
 
     let won = false;
     let isNewBest = false;
+    let dailyOutcome = null;
 
     if (state.correctCount === state.difficulty.count) {
       state.phase = "won";
       stopTimer();
       won = true;
-      isNewBest = Storage.saveBestScore(state.difficulty.key, state.moves, state.seconds);
+      if (state.isDaily) {
+        dailyOutcome = Daily.recordWin(state.moves, state.seconds, getStars());
+      } else {
+        isNewBest = Storage.saveBestScore(state.difficulty.key, state.moves, state.seconds);
+      }
     }
 
     return {
@@ -156,16 +188,9 @@ window.BottleSort.Game = (function () {
       won,
       isNewBest,
       isFirstTryWin: false,
-      luckyCount: 0
+      luckyCount: 0,
+      dailyOutcome
     };
-  }
-
-  function getStars() {
-    if (!state) return 3;
-    const { star3, star2 } = state.difficulty;
-    if (state.moves <= star3) return 3;
-    if (state.moves <= star2) return 2;
-    return 1;
   }
 
   function getState() {

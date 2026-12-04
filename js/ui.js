@@ -1,7 +1,7 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.UI = (function () {
-  const { Config, Storage, Bottles, Sound, Game, Effects, History } = window.BottleSort;
+  const { Config, Storage, Bottles, Sound, Daily, Game, Effects, History } = window.BottleSort;
 
   const $ = (id) => document.getElementById(id);
 
@@ -27,6 +27,7 @@ window.BottleSort.UI = (function () {
   function showScreen(screenId) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("screen--active"));
     $(screenId).classList.add("screen--active");
+    if (screenId === "screen-home") renderHomeDailyButton();
     if (screenId === "screen-difficulty") renderDifficultyGrid();
   }
 
@@ -35,6 +36,21 @@ window.BottleSort.UI = (function () {
 
   function renderHomeShowcase() {
     $("home-bottle-showcase").innerHTML = Bottles.getSubset(5).map((b) => b.svg).join("");
+  }
+
+  function renderHomeDailyButton() {
+    const stats = Daily.getStats();
+    const btn = $("btn-daily");
+    btn.classList.toggle("btn--daily-done", stats.completedToday);
+    $("daily-streak-pill").textContent = `🔥 ${stats.streak}`;
+
+    if (stats.completedToday && stats.todayResult) {
+      $("daily-btn-title").textContent = "✓ Daily Solved!";
+      $("daily-btn-sub").textContent = `${stats.todayResult.moves} moves · Tap to replay for fun`;
+    } else {
+      $("daily-btn-title").textContent = `Daily Challenge · ${Daily.getFormattedDate()}`;
+      $("daily-btn-sub").textContent = "6 Bottles · Same puzzle for everyone";
+    }
   }
 
   function renderDifficultyGrid() {
@@ -55,22 +71,28 @@ window.BottleSort.UI = (function () {
       card.addEventListener("click", () => {
         Sound.playClick();
         Sound.syncMusic();
-        beginGame(diff.key);
+        beginGame(diff.key, false);
       });
       grid.appendChild(card);
     });
   }
 
-  function beginGame(difficultyKey) {
+  function beginGame(difficultyKey, isDaily = false) {
     selectedTrayId = null;
     selectedSlotIndex = null;
     isAnimating = false;
 
-    const state = Game.startRound(difficultyKey, (sec) => {
-      $("hud-timer").textContent = formatTime(sec);
-    });
+    const state = Game.startRound(
+      difficultyKey,
+      (sec) => {
+        $("hud-timer").textContent = formatTime(sec);
+      },
+      { isDaily }
+    );
 
-    $("hud-difficulty").textContent = `${state.difficulty.label} · ${state.difficulty.count}`;
+    $("hud-difficulty").textContent = state.isDaily
+      ? `Daily · ${state.dailyDate}`
+      : `${state.difficulty.label} · ${state.difficulty.count}`;
     $("hud-moves").textContent = "0";
     $("hud-timer").textContent = "00:00";
     $("hud-correct").textContent = "—";
@@ -189,13 +211,7 @@ window.BottleSort.UI = (function () {
 
       if (result && result.allPlaced) {
         updateCorrectHud(result.correctCount, state.difficulty.count, null);
-        if (result.won) {
-          triggerWin({
-            isNewBest: false,
-            isFirstTryWin: result.isFirstTryWin,
-            luckyCount: result.luckyCount
-          });
-        }
+        if (result.won) triggerWin(result);
       }
       return;
     }
@@ -230,15 +246,8 @@ window.BottleSort.UI = (function () {
 
       if (result) {
         updateCorrectHud(result.correctCount, state.difficulty.count, result.delta);
-        if (result.won) {
-          triggerWin({
-            isNewBest: result.isNewBest,
-            isFirstTryWin: false,
-            luckyCount: 0
-          });
-        } else {
-          Sound.playFeedback(result.delta);
-        }
+        if (result.won) triggerWin(result);
+        else Sound.playFeedback(result.delta);
       }
     });
   }
@@ -264,7 +273,7 @@ window.BottleSort.UI = (function () {
     Effects.pulseHud($("hud-correct-box"));
   }
 
-  function triggerWin({ isNewBest, isFirstTryWin, luckyCount }) {
+  function triggerWin({ isNewBest, isFirstTryWin, luckyCount, dailyOutcome }) {
     const state = Game.getState();
     const crate = $("mystery-crate");
     const modalCard = $("modal-win").querySelector(".modal-card");
@@ -282,20 +291,32 @@ window.BottleSort.UI = (function () {
     }
 
     setTimeout(() => {
+      const stars = Game.getStars();
       if (isFirstTryWin) {
         $("win-stars").textContent = "✦ 🍀 ✦";
         $("win-title").textContent = "Miracle 1st Try!";
-        $("win-best-badge").textContent = `Lucky 1st-Try #${luckyCount} (Saved Separately)`;
-        $("win-best-badge").classList.remove("hidden");
       } else {
-        const stars = Game.getStars();
         $("win-stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
-        $("win-title").textContent = "Box Unlocked!";
-        $("win-best-badge").textContent = "New Best Score!";
-        $("win-best-badge").classList.toggle("hidden", !isNewBest);
+        $("win-title").textContent = state.isDaily ? "Daily Complete!" : "Box Unlocked!";
       }
 
-      $("win-difficulty").textContent = `${state.difficulty.label} · ${state.difficulty.count} Bottles`;
+      if (state.isDaily && dailyOutcome) {
+        $("win-difficulty").textContent = `Daily Challenge · ${state.dailyDate}`;
+        $("win-best-badge").textContent = `🔥 Daily Streak: ${dailyOutcome.streak} day${dailyOutcome.streak === 1 ? "" : "s"}`;
+        $("win-best-badge").classList.remove("hidden");
+        $("btn-play-again").textContent = "Play Classic Mode";
+      } else if (isFirstTryWin) {
+        $("win-difficulty").textContent = `${state.difficulty.label} · ${state.difficulty.count} Bottles`;
+        $("win-best-badge").textContent = `Lucky 1st-Try #${luckyCount} (Saved Separately)`;
+        $("win-best-badge").classList.remove("hidden");
+        $("btn-play-again").textContent = "Play Again";
+      } else {
+        $("win-difficulty").textContent = `${state.difficulty.label} · ${state.difficulty.count} Bottles`;
+        $("win-best-badge").textContent = "New Best Score!";
+        $("win-best-badge").classList.toggle("hidden", !isNewBest);
+        $("btn-play-again").textContent = "Play Again";
+      }
+
       $("win-moves").textContent = state.moves;
       $("win-time").textContent = formatTime(state.seconds);
       openModal("modal-win");
@@ -314,6 +335,12 @@ window.BottleSort.UI = (function () {
     $("btn-play").addEventListener("click", () => {
       Sound.playClick();
       showScreen("screen-difficulty");
+    });
+
+    $("btn-daily").addEventListener("click", () => {
+      Sound.playClick();
+      Sound.syncMusic();
+      beginGame("hard", true);
     });
 
     $("btn-diff-back").addEventListener("click", () => {
@@ -365,34 +392,48 @@ window.BottleSort.UI = (function () {
     $("btn-game-home").addEventListener("click", () => {
       Sound.playClick();
       Game.stopTimer();
-      showScreen("screen-difficulty");
+      const state = Game.getState();
+      showScreen(state && state.isDaily ? "screen-home" : "screen-difficulty");
     });
 
     $("btn-game-restart").addEventListener("click", () => {
       Sound.playClick();
       const state = Game.getState();
-      if (state) beginGame(state.difficulty.key);
+      if (state) beginGame(state.difficulty.key, state.isDaily);
     });
 
     $("btn-play-again").addEventListener("click", () => {
       Sound.playClick();
       closeModal("modal-win");
       const state = Game.getState();
-      if (state) beginGame(state.difficulty.key);
+      if (state && state.isDaily) {
+        showScreen("screen-difficulty");
+      } else if (state) {
+        beginGame(state.difficulty.key, false);
+      }
     });
 
     $("btn-win-home").addEventListener("click", () => {
       Sound.playClick();
       closeModal("modal-win");
-      showScreen("screen-difficulty");
+      showScreen("screen-home");
     });
 
     $("btn-share-result").addEventListener("click", () => {
       const state = Game.getState();
       if (!state) return;
-      const text = state.isFirstTryWin
-        ? `🍀 MIRACLE 1ST TRY in Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)! Zero swaps!`
-        : `🍾 Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)\nSolved in ${state.moves} moves (${formatTime(state.seconds)})!`;
+      const stars = "★".repeat(Game.getStars()) + "☆".repeat(3 - Game.getStars());
+      const url = "https://mudasirunar.github.io/bottle_sort/";
+      let text;
+
+      if (state.isDaily) {
+        const { streak } = Daily.getStats();
+        text = `🍾 Bottle Sort Daily (${state.dailyDate})\nSolved in ${state.moves} moves (${formatTime(state.seconds)}) · ${stars}\n🔥 Streak: ${streak} day${streak === 1 ? "" : "s"}\n${url}`;
+      } else if (state.isFirstTryWin) {
+        text = `🍀 MIRACLE 1ST TRY in Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)! Zero swaps!\n${url}`;
+      } else {
+        text = `🍾 Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)\nSolved in ${state.moves} moves (${formatTime(state.seconds)}) · ${stars}\n${url}`;
+      }
 
       if (navigator.clipboard) {
         navigator.clipboard.writeText(text).then(() => showToast("Result copied to clipboard!"));
@@ -410,6 +451,7 @@ window.BottleSort.UI = (function () {
 
   function init() {
     renderHomeShowcase();
+    renderHomeDailyButton();
     syncSettingsUI();
     History.init();
     bindEvents();

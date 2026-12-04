@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Bottle Sort — Hidden Box Puzzle Game</title>
-  <meta name="description" content="Match the hidden bottle order inside the mystery crate using auto-check clues. Play Easy, Medium, Hard, or Extreme!" />
+  <meta name="description" content="Match the hidden bottle order inside the mystery crate using auto-check clues. Play Classic or the Daily Challenge!" />
   <meta property="og:title" content="Bottle Sort — Hidden Box Puzzle Game" />
-  <meta property="og:description" content="Can you crack the hidden bottle order in the fewest moves?" />
+  <meta property="og:description" content="Can you crack today's hidden bottle order in the fewest moves?" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 
@@ -24,14 +24,21 @@
     <!-- ==================== HOME SCREEN ==================== -->
     <section id="screen-home" class="screen screen--active" aria-label="Home">
       <div class="home-card">
-        <div class="brand-badge">v0.1.2</div>
+        <div class="brand-badge">v0.1.3</div>
         <h1 class="game-title">Bottle Sort</h1>
         <p class="game-subtitle">Crack the hidden order inside the mystery box.</p>
 
         <div id="home-bottle-showcase" class="bottle-showcase" aria-hidden="true"></div>
 
         <div class="home-actions">
-          <button id="btn-play" class="btn btn--primary btn--lg">Play Game</button>
+          <button id="btn-play" class="btn btn--primary btn--lg">Play Classic</button>
+          <button id="btn-daily" class="btn btn--daily" type="button">
+            <span class="daily-btn-left">
+              <span id="daily-btn-title" class="daily-btn-title">Daily Challenge</span>
+              <span id="daily-btn-sub" class="daily-btn-sub">6 Bottles · Same puzzle for everyone</span>
+            </span>
+            <span id="daily-streak-pill" class="daily-streak-pill">🔥 0</span>
+          </button>
           <div class="home-actions-row">
             <button id="btn-how-to" class="btn btn--secondary">How to Play</button>
             <button id="btn-settings" class="btn btn--secondary">Settings</button>
@@ -179,8 +186,8 @@
       <ol class="howto-steps">
         <li><strong>Place your bottles:</strong> Tap a bottle in the tray, then tap any empty slot on top of the mystery box.</li>
         <li><strong>Read the clue:</strong> Once all slots are filled, the timer starts and you see how many bottles are in the exact right position.</li>
-        <li><strong>Swap &amp; deduce:</strong> Tap any two bottles to swap them. Check the Move History strip to track what worked!</li>
-        <li><strong>Flip the box:</strong> Match 100% of the bottles to flip open the crate and win.</li>
+        <li><strong>Swap &amp; deduce:</strong> Tap any two bottles to swap them. Check Move History to track what worked!</li>
+        <li><strong>Daily Challenge:</strong> Everyone gets the same 6-bottle order each day—build your streak and share your score!</li>
       </ol>
     </div>
   </div>
@@ -219,6 +226,7 @@
   <script src="./js/storage.js" defer></script>
   <script src="./js/bottles.js" defer></script>
   <script src="./js/sound.js" defer></script>
+  <script src="./js/daily.js" defer></script>
   <script src="./js/game.js" defer></script>
   <script src="./js/effects.js" defer></script>
   <script src="./js/history.js" defer></script>
