@@ -75,6 +75,9 @@ window.BottleSort.Game = (function () {
       dailyDate: isDaily ? Daily.getFormattedDate() : null,
       secretOrder,
       slots: Array(diff.count).fill(null),
+      lockedSlots: [],
+      hintsLeft: diff.maxHints || 1,
+      hintsUsed: 0,
       tray,
       phase: "placing",
       moves: 0,
@@ -94,6 +97,26 @@ window.BottleSort.Game = (function () {
     if (state.moves <= star3) return 3;
     if (state.moves <= star2) return 2;
     return 1;
+  }
+
+  function finalizeIfWon() {
+    if (state.correctCount !== state.difficulty.count) {
+      return { won: false, isNewBest: false, dailyOutcome: null };
+    }
+    state.phase = "won";
+    stopTimer();
+    if (state.isDaily) {
+      return {
+        won: true,
+        isNewBest: false,
+        dailyOutcome: Daily.recordWin(state.moves, state.seconds, getStars())
+      };
+    }
+    return {
+      won: true,
+      isNewBest: Storage.saveBestScore(state.difficulty.key, state.moves, state.seconds),
+      dailyOutcome: null
+    };
   }
 
   function placeBottle(bottleId, slotIndex) {
@@ -152,6 +175,7 @@ window.BottleSort.Game = (function () {
 
   function swapSlots(indexA, indexB) {
     if (!state || state.phase !== "swapping" || indexA === indexB) return null;
+    if (state.lockedSlots.includes(indexA) || state.lockedSlots.includes(indexB)) return null;
 
     [state.slots[indexA], state.slots[indexB]] = [state.slots[indexB], state.slots[indexA]];
     state.moves++;
@@ -167,29 +191,66 @@ window.BottleSort.Game = (function () {
       swapped: [indexA, indexB]
     });
 
-    let won = false;
-    let isNewBest = false;
-    let dailyOutcome = null;
-
-    if (state.correctCount === state.difficulty.count) {
-      state.phase = "won";
-      stopTimer();
-      won = true;
-      if (state.isDaily) {
-        dailyOutcome = Daily.recordWin(state.moves, state.seconds, getStars());
-      } else {
-        isNewBest = Storage.saveBestScore(state.difficulty.key, state.moves, state.seconds);
-      }
-    }
-
+    const outcome = finalizeIfWon();
     return {
       correctCount: state.correctCount,
       delta,
-      won,
-      isNewBest,
+      won: outcome.won,
+      isNewBest: outcome.isNewBest,
       isFirstTryWin: false,
       luckyCount: 0,
-      dailyOutcome
+      dailyOutcome: outcome.dailyOutcome
+    };
+  }
+
+  function getHintPair() {
+    if (!state || state.phase !== "swapping" || state.hintsLeft <= 0) return null;
+    const wrongUnlocked = [];
+    for (let i = 0; i < state.secretOrder.length; i++) {
+      if (!state.lockedSlots.includes(i) && state.slots[i] !== state.secretOrder[i]) {
+        wrongUnlocked.push(i);
+      }
+    }
+    if (wrongUnlocked.length === 0) return null;
+
+    const targetIdx = wrongUnlocked[Math.floor(Math.random() * wrongUnlocked.length)];
+    const neededBottle = state.secretOrder[targetIdx];
+    const sourceIdx = state.slots.indexOf(neededBottle);
+    return { targetIdx, sourceIdx };
+  }
+
+  function applyHint(targetIdx, sourceIdx) {
+    if (!state || state.phase !== "swapping" || state.hintsLeft <= 0) return null;
+
+    [state.slots[targetIdx], state.slots[sourceIdx]] = [state.slots[sourceIdx], state.slots[targetIdx]];
+    state.lockedSlots.push(targetIdx);
+    state.hintsLeft--;
+    state.hintsUsed++;
+    state.moves += 2;
+
+    state.prevCorrectCount = state.correctCount;
+    state.correctCount = countMatches(state.slots, state.secretOrder);
+    const delta = state.correctCount - state.prevCorrectCount;
+
+    state.history.push({
+      move: state.moves,
+      order: [...state.slots],
+      correct: state.correctCount,
+      delta,
+      swapped: [targetIdx, sourceIdx]
+    });
+
+    const outcome = finalizeIfWon();
+    return {
+      targetIdx,
+      sourceIdx,
+      correctCount: state.correctCount,
+      delta,
+      won: outcome.won,
+      isNewBest: outcome.isNewBest,
+      isFirstTryWin: false,
+      luckyCount: 0,
+      dailyOutcome: outcome.dailyOutcome
     };
   }
 
@@ -197,5 +258,5 @@ window.BottleSort.Game = (function () {
     return state;
   }
 
-  return { startRound, placeBottle, swapSlots, getStars, getState, stopTimer };
+  return { startRound, placeBottle, swapSlots, getHintPair, applyHint, getStars, getState, stopTimer };
 })();

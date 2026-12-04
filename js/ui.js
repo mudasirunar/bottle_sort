@@ -102,6 +102,12 @@ window.BottleSort.UI = (function () {
     });
   }
 
+  function updateHintButton(state) {
+    const btn = $("btn-hint");
+    $("hint-count").textContent = state ? state.hintsLeft : 0;
+    btn.disabled = !state || state.phase !== "swapping" || state.hintsLeft <= 0 || isAnimating;
+  }
+
   function beginGame(difficultyKey, isDaily = false) {
     selectedTrayId = null;
     selectedSlotIndex = null;
@@ -151,11 +157,13 @@ window.BottleSort.UI = (function () {
 
     state.slots.forEach((bottleId, idx) => {
       const slot = document.createElement("div");
+      const isLocked = state.lockedSlots.includes(idx);
       slot.className = "slot";
       slot.dataset.index = idx;
 
       if (bottleId) {
         slot.classList.add("slot--filled");
+        if (isLocked) slot.classList.add("slot--locked");
         if (state.phase === "won") slot.classList.add("slot--matched");
         if (selectedSlotIndex === idx) slot.classList.add("slot--selected");
 
@@ -173,6 +181,13 @@ window.BottleSort.UI = (function () {
       num.className = "slot__num";
       num.textContent = idx + 1;
       slot.appendChild(num);
+
+      if (isLocked) {
+        const lock = document.createElement("span");
+        lock.className = "slot__lock";
+        lock.textContent = "🔒";
+        slot.appendChild(lock);
+      }
 
       slot.addEventListener("click", () => handleSlotTap(idx));
       slotsEl.appendChild(slot);
@@ -208,10 +223,11 @@ window.BottleSort.UI = (function () {
             ? "UNBELIEVABLE! Sorted on the very first try!"
             : "All bottles matched! Mystery crate unlocked!"
           : selectedSlotIndex !== null
-            ? "Tap another bottle to swap positions."
+            ? "Tap another unlocked bottle to swap positions."
             : "Tap any two bottles to swap — auto-checks every move.";
     }
 
+    updateHintButton(state);
     History.render(state);
   }
 
@@ -242,6 +258,11 @@ window.BottleSort.UI = (function () {
       return;
     }
 
+    if (state.lockedSlots.includes(slotIndex)) {
+      showToast("That bottle is already locked in place!");
+      return;
+    }
+
     if (selectedSlotIndex === null) {
       selectedSlotIndex = slotIndex;
       Sound.playPickup();
@@ -260,6 +281,7 @@ window.BottleSort.UI = (function () {
     const toIdx = slotIndex;
     selectedSlotIndex = null;
     isAnimating = true;
+    updateHintButton(state);
 
     const slotEls = $("user-slots").children;
     Sound.playSwap();
@@ -274,6 +296,33 @@ window.BottleSort.UI = (function () {
         updateCorrectHud(result.correctCount, state.difficulty.count, result.delta);
         if (result.won) triggerWin(result);
         else Sound.playFeedback(result.delta);
+      }
+    });
+  }
+
+  function handleHint() {
+    if (isAnimating) return;
+    const state = Game.getState();
+    const pair = Game.getHintPair();
+    if (!state || !pair) return;
+
+    selectedSlotIndex = null;
+    isAnimating = true;
+    updateHintButton(state);
+
+    const slotEls = $("user-slots").children;
+    Sound.playHint();
+
+    Effects.animateSwap(slotEls[pair.sourceIdx], slotEls[pair.targetIdx], () => {
+      const result = Game.applyHint(pair.targetIdx, pair.sourceIdx);
+      isAnimating = false;
+      $("hud-moves").textContent = state.moves;
+      renderBoard(state);
+
+      if (result) {
+        updateCorrectHud(result.correctCount, state.difficulty.count, result.delta);
+        showToast(`Slot #${pair.targetIdx + 1} locked in! (+2 moves)`);
+        if (result.won) triggerWin(result);
       }
     });
   }
@@ -373,6 +422,8 @@ window.BottleSort.UI = (function () {
       Sound.syncMusic();
       beginGame("hard", true);
     });
+
+    $("btn-hint").addEventListener("click", handleHint);
 
     $("btn-diff-back").addEventListener("click", () => {
       Sound.playClick();

@@ -4,7 +4,7 @@ A fast, mobile-friendly web puzzle game inspired by the viral hidden-box bottle-
 
 Arrange your bottles above the mystery crate to match the hidden order inside. After every swap, you're told **how many bottles are in the exact right spot**—use deduction to crack the full sequence in as few moves as possible!
 
-**Version:** `0.1.3`
+**Version:** `0.1.4`
 
 ## Features
 - **4 Difficulty Levels:** Easy (4), Medium (5), Hard (6), and Extreme (7) with a fresh random arrangement every round.

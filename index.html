@@ -11,11 +11,11 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 
   <!-- Modular Styles -->
-  <link rel="stylesheet" href="./css/base.css" />
-  <link rel="stylesheet" href="./css/screens.css" />
-  <link rel="stylesheet" href="./css/board.css" />
-  <link rel="stylesheet" href="./css/animations.css" />
-  <link rel="stylesheet" href="./css/history.css" />
+  <link rel="stylesheet" href="./css/base.css?v=0.1.4" />
+  <link rel="stylesheet" href="./css/screens.css?v=0.1.4" />
+  <link rel="stylesheet" href="./css/board.css?v=0.1.4" />
+  <link rel="stylesheet" href="./css/animations.css?v=0.1.4" />
+  <link rel="stylesheet" href="./css/history.css?v=0.1.4" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -24,7 +24,7 @@
     <!-- ==================== HOME SCREEN ==================== -->
     <section id="screen-home" class="screen screen--active" aria-label="Home">
       <div class="home-card">
-        <div class="brand-badge">v0.1.3</div>
+        <div class="brand-badge">v0.1.4</div>
         <h1 class="game-title">Bottle Sort</h1>
         <p class="game-subtitle">Crack the hidden order inside the mystery box.</p>
 
@@ -65,6 +65,9 @@
         <button id="btn-game-home" class="icon-btn" aria-label="Back to Menu">←</button>
         <div id="hud-difficulty" class="difficulty-pill">Medium · 5</div>
         <div class="topbar-right">
+          <button id="btn-hint" class="hint-btn" type="button" title="Lock 1 correct bottle (+2 moves)" disabled>
+            💡 <span id="hint-count">1</span>
+          </button>
           <button id="btn-quick-sound" class="icon-btn" aria-label="Toggle Sound">🔊</button>
           <button id="btn-game-restart" class="icon-btn" aria-label="Restart Round">↻</button>
         </div>
@@ -186,7 +189,7 @@
       <ol class="howto-steps">
         <li><strong>Place your bottles:</strong> Tap a bottle in the tray, then tap any empty slot on top of the mystery box.</li>
         <li><strong>Read the clue:</strong> Once all slots are filled, the timer starts and you see how many bottles are in the exact right position.</li>
-        <li><strong>Swap &amp; deduce:</strong> Tap any two bottles to swap them. Check Move History to track what worked!</li>
+        <li><strong>Swap &amp; deduce:</strong> Tap any two bottles to swap them. Use the <strong>💡 Hint</strong> button to lock 1 correct bottle in place (+2 moves).</li>
         <li><strong>Daily Challenge:</strong> Everyone gets the same 6-bottle order each day—build your streak and share your score!</li>
       </ol>
     </div>
@@ -222,14 +225,14 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Modular Scripts (in dependency order) -->
-  <script src="./js/config.js" defer></script>
-  <script src="./js/storage.js" defer></script>
-  <script src="./js/bottles.js" defer></script>
-  <script src="./js/sound.js" defer></script>
-  <script src="./js/daily.js" defer></script>
-  <script src="./js/game.js" defer></script>
-  <script src="./js/effects.js" defer></script>
-  <script src="./js/history.js" defer></script>
-  <script src="./js/ui.js" defer></script>
+  <script src="./js/config.js?v=0.1.4" defer></script>
+  <script src="./js/storage.js?v=0.1.4" defer></script>
+  <script src="./js/bottles.js?v=0.1.4" defer></script>
+  <script src="./js/sound.js?v=0.1.4" defer></script>
+  <script src="./js/daily.js?v=0.1.4" defer></script>
+  <script src="./js/game.js?v=0.1.4" defer></script>
+  <script src="./js/effects.js?v=0.1.4" defer></script>
+  <script src="./js/history.js?v=0.1.4" defer></script>
+  <script src="./js/ui.js?v=0.1.4" defer></script>
 </body>
 </html>

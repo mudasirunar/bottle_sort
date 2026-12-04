@@ -1,7 +1,7 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.Config = {
-  VERSION: "0.1.3",
+  VERSION: "0.1.4",
   STORAGE_KEYS: {
     SETTINGS: "bottle_sort_settings_v1",
     SCORES: "bottle_sort_scores_v1"
@@ -17,6 +17,7 @@ window.BottleSort.Config = {
       label: "Easy",
       tag: "Warm-up",
       count: 4,
+      maxHints: 1,
       star3: 4,
       star2: 7
     },
@@ -25,6 +26,7 @@ window.BottleSort.Config = {
       label: "Medium",
       tag: "Classic",
       count: 5,
+      maxHints: 1,
       star3: 6,
       star2: 10
     },
@@ -33,6 +35,7 @@ window.BottleSort.Config = {
       label: "Hard",
       tag: "Tricky",
       count: 6,
+      maxHints: 2,
       star3: 9,
       star2: 14
     },
@@ -41,6 +44,7 @@ window.BottleSort.Config = {
       label: "Extreme",
       tag: "Master",
       count: 7,
+      maxHints: 2,
       star3: 12,
       star2: 18
     }

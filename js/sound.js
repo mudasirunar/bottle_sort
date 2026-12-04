@@ -67,6 +67,13 @@ window.BottleSort.Sound = (function () {
     vibrate(18);
   }
 
+  function playHint() {
+    tone(659.25, 0.12, "triangle", 0.13, 0);
+    tone(880.0, 0.14, "sine", 0.14, 0.08);
+    tone(1174.66, 0.2, "triangle", 0.13, 0.16);
+    vibrate([15, 25, 20]);
+  }
+
   function playFeedback(delta) {
     if (delta > 0) {
       tone(587.33, 0.12, "triangle", 0.12, 0.18);
@@ -135,6 +142,7 @@ window.BottleSort.Sound = (function () {
     playPickup,
     playPlace,
     playSwap,
+    playHint,
     playFeedback,
     playWin,
     playMiracleWin,
