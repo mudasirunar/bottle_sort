@@ -25,6 +25,14 @@ window.BottleSort.UI = (function () {
     toastTimer = setTimeout(() => el.classList.remove("toast--show"), 2200);
   }
 
+  function applyTheme(theme) {
+    const active = theme || "wood";
+    document.body.dataset.theme = active;
+    document.querySelectorAll(".theme-chip").forEach((chip) => {
+      chip.classList.toggle("theme-chip--active", chip.dataset.themeChoice === active);
+    });
+  }
+
   function showScreen(screenId) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("screen--active"));
     $(screenId).classList.add("screen--active");
@@ -247,7 +255,6 @@ window.BottleSort.UI = (function () {
 
     selectedTrayId = null;
 
-    // Snapshot DOM positions before updating state
     const trayMap = {};
     $("bottle-tray").querySelectorAll(".tray-slot").forEach((wrap) => {
       const bottleEl = wrap.querySelector(".bottle-item");
@@ -453,6 +460,7 @@ window.BottleSort.UI = (function () {
     $("toggle-music").checked = s.music;
     $("toggle-haptics").checked = s.haptics;
     $("btn-quick-sound").textContent = s.sfx || s.music ? "🔊" : "🔇";
+    applyTheme(s.theme);
   }
 
   function bindEvents() {
@@ -493,9 +501,21 @@ window.BottleSort.UI = (function () {
     });
     $("btn-close-settings").addEventListener("click", () => closeModal("modal-settings"));
 
+    document.querySelectorAll(".theme-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const s = Storage.getSettings();
+        const theme = chip.dataset.themeChoice;
+        Storage.saveSettings({ ...s, theme });
+        applyTheme(theme);
+        Sound.playClick();
+      });
+    });
+
     ["toggle-sfx", "toggle-music", "toggle-haptics"].forEach((id) => {
       $(id).addEventListener("change", () => {
+        const s = Storage.getSettings();
         const updated = {
+          ...s,
           sfx: $("toggle-sfx").checked,
           music: $("toggle-music").checked,
           haptics: $("toggle-haptics").checked

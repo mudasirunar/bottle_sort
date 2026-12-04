@@ -1,0 +1,268 @@
+/* Theme Picker inside Settings Modal */
+.setting-item--column {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.theme-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.theme-chip {
+  border: 1.5px solid var(--border);
+  background: rgba(15, 18, 33, 0.4);
+  color: var(--text-muted);
+  border-radius: 10px;
+  padding: 9px 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.14s ease, border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.theme-chip:active {
+  transform: scale(0.95);
+}
+
+.theme-chip--active {
+  border-color: var(--accent);
+  background: rgba(245, 158, 11, 0.18);
+  color: var(--text-main);
+}
+
+/* ==================== 1. WOOD TABLETOP THEME ==================== */
+body[data-theme="wood"] {
+  --bg-deep: #150e0a;
+  --bg-card: #241811;
+  --bg-surface: #332218;
+  --border: rgba(254, 243, 199, 0.12);
+  --text-main: #fef7ed;
+  --text-muted: #c2a993;
+  --accent: #f59e0b;
+  background: radial-gradient(circle at top, #362216 0%, #150e0a 72%);
+}
+
+body[data-theme="wood"] .home-card,
+body[data-theme="wood"] .slots-wrapper {
+  background: rgba(36, 24, 17, 0.9);
+}
+
+body[data-theme="wood"] .hud-correct {
+  background: linear-gradient(180deg, #3b2619, #241811);
+}
+
+body[data-theme="wood"] .bottle-showcase,
+body[data-theme="wood"] .slot,
+body[data-theme="wood"] .tray-slot,
+body[data-theme="wood"] .history-row {
+  background: rgba(21, 14, 10, 0.6);
+}
+
+body[data-theme="wood"] .slot--filled,
+body[data-theme="wood"] .history-row--latest {
+  background: rgba(56, 37, 25, 0.75);
+}
+
+body[data-theme="wood"] .diff-card:hover,
+body[data-theme="wood"] .btn--secondary:hover {
+  background: #422c1e;
+}
+
+/* ==================== 2. CARDBOARD STUDIO (LIGHT) THEME ==================== */
+body[data-theme="cardboard"] {
+  --bg-deep: #e8dccb;
+  --bg-card: #fffdf9;
+  --bg-surface: #f2e8da;
+  --border: rgba(66, 44, 24, 0.16);
+  --text-main: #23180f;
+  --text-muted: #6b5643;
+  --accent: #d97706;
+  --accent-glow: rgba(217, 119, 6, 0.28);
+  --shadow-lg: 0 14px 32px rgba(66, 44, 24, 0.14);
+  background: radial-gradient(circle at top, #fbf7f0 0%, #e5d7c3 78%);
+}
+
+body[data-theme="cardboard"] .home-card,
+body[data-theme="cardboard"] .slots-wrapper {
+  background: rgba(255, 253, 249, 0.95);
+}
+
+body[data-theme="cardboard"] .hud-correct {
+  background: linear-gradient(180deg, #fff8eb, #f5e6cf);
+  border-color: rgba(217, 119, 6, 0.4);
+}
+
+body[data-theme="cardboard"] .bottle-showcase,
+body[data-theme="cardboard"] .slot,
+body[data-theme="cardboard"] .tray-slot,
+body[data-theme="cardboard"] .history-row,
+body[data-theme="cardboard"] .theme-chip {
+  background: #f5ede1;
+}
+
+body[data-theme="cardboard"] .slot--filled,
+body[data-theme="cardboard"] .history-row--latest {
+  background: #efe2cf;
+  border-color: rgba(66, 44, 24, 0.2);
+}
+
+body[data-theme="cardboard"] .slot--locked {
+  background: rgba(34, 197, 94, 0.15);
+  border-color: #16a34a;
+}
+
+body[data-theme="cardboard"] .diff-card:hover,
+body[data-theme="cardboard"] .btn--secondary:hover {
+  background: #ebe0cf;
+}
+
+body[data-theme="cardboard"] .btn--secondary {
+  color: var(--text-main);
+}
+
+body[data-theme="cardboard"] .btn--danger {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+}
+
+body[data-theme="cardboard"] .hint-btn {
+  background: rgba(217, 119, 6, 0.14);
+  color: #92400e;
+  border-color: rgba(217, 119, 6, 0.4);
+}
+
+body[data-theme="cardboard"] .auto-place-btn {
+  background: rgba(2, 132, 199, 0.12);
+  color: #0369a1;
+  border-color: rgba(2, 132, 199, 0.35);
+}
+
+body[data-theme="cardboard"] .best-badge {
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+}
+
+body[data-theme="cardboard"] .diff-card__lucky {
+  color: #b45309;
+}
+
+body[data-theme="cardboard"] .toast {
+  background: #23180f;
+  color: #fffdf9;
+}
+
+body[data-theme="cardboard"] .crate-front {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(92, 61, 30, 0.06) 0px,
+      rgba(92, 61, 30, 0.06) 4px,
+      transparent 4px,
+      transparent 8px
+    ),
+    linear-gradient(180deg, #d6b48c, #c2996b 65%, #9c7548);
+  border: 3px solid #7d5a34;
+}
+
+body[data-theme="cardboard"] .crate-tape {
+  width: 100%;
+  height: 16px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 0;
+  background: rgba(245, 222, 179, 0.45);
+}
+
+body[data-theme="cardboard"] .crate-badge {
+  position: relative;
+  z-index: 2;
+  background: #271a0e;
+  color: #f5deb3;
+}
+
+body[data-theme="cardboard"] .crate-label,
+body[data-theme="cardboard"] .crate-sublabel {
+  position: relative;
+  z-index: 2;
+  color: #271a0e;
+}
+
+body[data-theme="cardboard"] .crate-back {
+  background: linear-gradient(180deg, #694c2d, #422e19);
+  border-color: #d6b48c;
+}
+
+/* ==================== 3. NEON ARCADE THEME ==================== */
+body[data-theme="neon"] {
+  --bg-deep: #070814;
+  --bg-card: #12132b;
+  --bg-surface: #1c1d3f;
+  --border: rgba(56, 189, 248, 0.22);
+  --text-main: #f0f9ff;
+  --text-muted: #93c5fd;
+  --accent: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.4);
+  background: radial-gradient(circle at top, #1d1142 0%, #070814 70%);
+}
+
+body[data-theme="neon"] .home-card,
+body[data-theme="neon"] .slots-wrapper {
+  background: rgba(18, 19, 43, 0.92);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.12), var(--shadow-lg);
+}
+
+body[data-theme="neon"] .btn--primary {
+  background: linear-gradient(135deg, #38bdf8, #a855f7);
+  color: #070814;
+  box-shadow: 0 8px 26px rgba(56, 189, 248, 0.35);
+}
+
+body[data-theme="neon"] .hud-correct {
+  background: linear-gradient(180deg, #1b1742, #12132b);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+body[data-theme="neon"] .crate-front {
+  background:
+    linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.2)),
+    linear-gradient(180deg, #161b33, #0d1024);
+  border: 2.5px solid #38bdf8;
+  box-shadow:
+    inset 0 0 24px rgba(56, 189, 248, 0.2),
+    0 0 22px rgba(168, 85, 247, 0.35);
+}
+
+body[data-theme="neon"] .crate-tape {
+  background: linear-gradient(90deg, #38bdf8, #c084fc);
+  height: 8px;
+  width: 96px;
+  opacity: 0.9;
+}
+
+body[data-theme="neon"] .crate-badge {
+  background: linear-gradient(135deg, #38bdf8, #a855f7);
+  color: #070814;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+}
+
+body[data-theme="neon"] .crate-label {
+  color: #e0f2fe;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+}
+
+body[data-theme="neon"] .crate-sublabel {
+  color: #c4b5fd;
+}
+
+body[data-theme="neon"] .crate-back {
+  background: linear-gradient(180deg, #1d1638, #0f1226);
+  border: 2.5px solid #a855f7;
+  box-shadow: 0 0 24px rgba(168, 85, 247, 0.35);
+}
