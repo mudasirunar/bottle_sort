@@ -11,12 +11,12 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 
   <!-- Modular Styles -->
-  <link rel="stylesheet" href="./css/base.css?v=0.3.0" />
-  <link rel="stylesheet" href="./css/screens.css?v=0.3.0" />
-  <link rel="stylesheet" href="./css/board.css?v=0.3.0" />
-  <link rel="stylesheet" href="./css/animations.css?v=0.3.0" />
-  <link rel="stylesheet" href="./css/history.css?v=0.3.0" />
-  <link rel="stylesheet" href="./css/themes.css?v=0.3.0" />
+  <link rel="stylesheet" href="./css/base.css?v=0.3.1" />
+  <link rel="stylesheet" href="./css/screens.css?v=0.3.1" />
+  <link rel="stylesheet" href="./css/board.css?v=0.3.1" />
+  <link rel="stylesheet" href="./css/animations.css?v=0.3.1" />
+  <link rel="stylesheet" href="./css/history.css?v=0.3.1" />
+  <link rel="stylesheet" href="./css/themes.css?v=0.3.1" />
 </head>
 <body data-theme="wood">
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -25,7 +25,7 @@
     <!-- ==================== HOME SCREEN ==================== -->
     <section id="screen-home" class="screen screen--active" aria-label="Home">
       <div class="home-card">
-        <div class="brand-badge">v0.3.0</div>
+        <div class="brand-badge">v0.3.1</div>
         <h1 class="game-title">Bottle Sort</h1>
         <p class="game-subtitle">Crack the hidden order inside the mystery box.</p>
 
@@ -61,7 +61,11 @@
     <!-- ==================== DIFFICULTY SCREEN ==================== -->
     <section id="screen-difficulty" class="screen" aria-label="Choose Difficulty">
       <div class="screen-header">
-        <button id="btn-diff-back" class="icon-btn" aria-label="Back to Home">←</button>
+        <button id="btn-diff-back" class="icon-btn" aria-label="Back to Home">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+            </svg>
+        </button>
         <h2>Select Difficulty</h2>
         <span class="header-spacer"></span>
       </div>
@@ -73,14 +77,34 @@
     <!-- ==================== GAME SCREEN ==================== -->
     <section id="screen-game" class="screen" aria-label="Game Board">
       <header class="game-topbar">
-        <button id="btn-game-home" class="icon-btn" aria-label="Back to Menu">←</button>
+        <button id="btn-game-home" class="icon-btn" aria-label="Back to Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+            </svg>
+        </button>
         <div id="hud-difficulty" class="difficulty-pill">Medium · 5</div>
         <div class="topbar-right">
-          <button id="btn-hint" class="hint-btn" type="button" title="Lock 1 correct bottle (+2 moves)" disabled>
-            💡 <span id="hint-count">1</span>
+        <div class="topbar-right">
+          <button id="btn-hint" class="icon-btn hint-btn" type="button" aria-label="Use Hint (+2 moves)" title="Lock 1 correct bottle (+2 moves)" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18h6" />
+              <path d="M10 22h4" />
+              <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
+            </svg>
+            <span id="hint-count" class="hint-badge">1</span>
           </button>
-          <button id="btn-quick-sound" class="icon-btn" aria-label="Toggle Sound">🔊</button>
-          <button id="btn-game-restart" class="icon-btn" aria-label="Restart Round">↻</button>
+          <button id="btn-game-restart" class="icon-btn" aria-label="Restart Round" title="Restart">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+          <button id="btn-game-settings" class="icon-btn" aria-label="Settings" title="Settings">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
         </div>
       </header>
 
@@ -167,9 +191,39 @@
             <span>Choose your game atmosphere</span>
           </div>
           <div id="theme-picker" class="theme-picker">
-            <button type="button" class="theme-chip" data-theme-choice="wood">🪵<span>Wood</span></button>
-            <button type="button" class="theme-chip" data-theme-choice="cardboard">📦<span>Cardboard</span></button>
-            <button type="button" class="theme-chip" data-theme-choice="neon">⚡<span>Neon</span></button>
+            <button type="button" class="theme-chip" data-theme-choice="wood">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3" fill="#b67a42" stroke="#6b3f1d" stroke-width="1.8" />
+                <line x1="3" y1="9.5" x2="21" y2="9.5" stroke="#6b3f1d" stroke-width="1.6" />
+                <line x1="3" y1="14.5" x2="21" y2="14.5" stroke="#6b3f1d" stroke-width="1.6" />
+                <circle cx="7" cy="6.8" r="0.9" fill="#fde68a" />
+                <circle cx="17" cy="17.2" r="0.9" fill="#fde68a" />
+              </svg>
+              <span>Wood</span>
+            </button>
+
+            <button type="button" class="theme-chip" data-theme-choice="cardboard">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 8l8-4 8 4v9l-8 4-8-4V8z" fill="#d6b48c" stroke="#7d5a34" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M4 8l8 4 8-4" stroke="#7d5a34" stroke-width="1.6" stroke-linejoin="round" />
+                <line x1="12" y1="12" x2="12" y2="21" stroke="#7d5a34" stroke-width="1.6" />
+                <path d="M8.5 6l7 3.5" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span>Cardboard</span>
+            </button>
+
+            <button type="button" class="theme-chip" data-theme-choice="neon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="neon-grad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#c084fc" />
+                  </linearGradient>
+                </defs>
+                <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z" fill="url(#neon-grad)" />
+              </svg>
+              <span>Neon</span>
+            </button>
           </div>
         </div>
 
@@ -251,17 +305,17 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Modular Scripts (in dependency order) -->
-  <script src="./js/config.js?v=0.3.0" defer></script>
-  <script src="./js/storage.js?v=0.3.0" defer></script>
-  <script src="./js/haptics.js?v=0.3.0" defer></script>
-  <script src="./js/bottles.js?v=0.3.0" defer></script>
-  <script src="./js/sound.js?v=0.3.0" defer></script>
-  <script src="./js/daily.js?v=0.3.0" defer></script>
-  <script src="./js/session.js?v=0.3.0" defer></script>
-  <script src="./js/router.js?v=0.3.0" defer></script>
-  <script src="./js/game.js?v=0.3.0" defer></script>
-  <script src="./js/effects.js?v=0.3.0" defer></script>
-  <script src="./js/history.js?v=0.3.0" defer></script>
-  <script src="./js/ui.js?v=0.3.0" defer></script>
+  <script src="./js/config.js?v=0.3.1" defer></script>
+  <script src="./js/storage.js?v=0.3.1" defer></script>
+  <script src="./js/haptics.js?v=0.3.1" defer></script>
+  <script src="./js/bottles.js?v=0.3.1" defer></script>
+  <script src="./js/sound.js?v=0.3.1" defer></script>
+  <script src="./js/daily.js?v=0.3.1" defer></script>
+  <script src="./js/session.js?v=0.3.1" defer></script>
+  <script src="./js/router.js?v=0.3.1" defer></script>
+  <script src="./js/game.js?v=0.3.1" defer></script>
+  <script src="./js/effects.js?v=0.3.1" defer></script>
+  <script src="./js/history.js?v=0.3.1" defer></script>
+  <script src="./js/ui.js?v=0.3.1" defer></script>
 </body>
 </html>

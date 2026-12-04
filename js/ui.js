@@ -106,6 +106,7 @@ window.BottleSort.UI = (function () {
     $("win-moves").textContent = isMiracle ? "1st Try!" : moves;
     $("win-time").textContent = formatTime(seconds);
     $("btn-play-again").textContent = "Play Classic Mode";
+    $("btn-win-home").classList.add("hidden");
     openModal("modal-win");
   }
 
@@ -541,6 +542,7 @@ window.BottleSort.UI = (function () {
 
       $("win-moves").textContent = isFirstTryWin ? "1st Try!" : state.moves;
       $("win-time").textContent = formatTime(state.seconds);
+      $("btn-win-home").classList.toggle("hidden", state.isDaily);
       openModal("modal-win");
     }, isFirstTryWin ? 1550 : 1250);
   }
@@ -551,7 +553,6 @@ window.BottleSort.UI = (function () {
     $("toggle-music").checked = s.music;
     $("toggle-haptics").checked = s.haptics;
     $("setting-haptics-row").classList.toggle("hidden", !Haptics.shouldShowSetting());
-    $("btn-quick-sound").textContent = s.sfx || s.music ? "🔊" : "🔇";
     applyTheme(s.theme);
   }
 
@@ -634,13 +635,11 @@ window.BottleSort.UI = (function () {
       });
     });
 
-    $("btn-quick-sound").addEventListener("click", () => {
-      const s = Storage.getSettings();
-      const muteAll = s.sfx || s.music;
-      Storage.saveSettings({ ...s, sfx: !muteAll, music: false });
-      Sound.syncMusic();
-      syncSettingsUI();
-      Haptics.tap();
+    $("btn-game-settings").addEventListener("click", () => {
+        Sound.playClick();
+        Haptics.tap();
+        syncSettingsUI();
+        openModal("modal-settings");
     });
 
     $("btn-reset-scores").addEventListener("click", () => {
@@ -687,11 +686,11 @@ window.BottleSort.UI = (function () {
     });
 
     $("btn-win-home").addEventListener("click", () => {
-      Sound.playClick();
-      Haptics.tap();
-      viewingCompletedDaily = false;
-      closeModal("modal-win");
-      Router.navigate({ screen: "home" });
+        Sound.playClick();
+        Haptics.tap();
+        viewingCompletedDaily = false;
+        closeModal("modal-win");
+        Router.navigate({ screen: "difficulty" });
     });
 
     $("btn-share-result").addEventListener("click", () => {
