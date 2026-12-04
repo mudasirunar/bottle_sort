@@ -173,6 +173,77 @@ window.BottleSort.Game = (function () {
     };
   }
 
+  function autoPlaceRemaining() {
+    if (!state || state.phase !== "placing" || state.tray.length === 0) return null;
+
+    const emptyIndices = [];
+    for (let i = 0; i < state.slots.length; i++) {
+      if (state.slots[i] === null) emptyIndices.push(i);
+    }
+
+    const maxAllowed = Math.floor(state.difficulty.count * 0.25);
+    let bestCandidate = null;
+    let lowestMatches = Infinity;
+
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const shuffled = shuffle(state.tray);
+      const testSlots = [...state.slots];
+      emptyIndices.forEach((slotIdx, i) => {
+        testSlots[slotIdx] = shuffled[i];
+      });
+
+      const matches = countMatches(testSlots, state.secretOrder);
+      if (matches < lowestMatches) {
+        lowestMatches = matches;
+        bestCandidate = testSlots;
+      }
+      if (matches <= maxAllowed) {
+        bestCandidate = testSlots;
+        break;
+      }
+    }
+
+    state.slots = bestCandidate;
+    state.tray = [];
+    state.correctCount = countMatches(state.slots, state.secretOrder);
+    state.prevCorrectCount = state.correctCount;
+    state.history.push({
+      move: 0,
+      order: [...state.slots],
+      correct: state.correctCount,
+      delta: null,
+      swapped: []
+    });
+
+    if (state.correctCount === state.difficulty.count) {
+      // Only reachable if user manually placed every bottle except the last one correctly
+      state.phase = "won";
+      state.isFirstTryWin = true;
+      const dailyOutcome = state.isDaily ? Daily.recordWin(0, 0, 3) : null;
+      const luckyCount = state.isDaily ? 0 : Storage.recordLuckyWin(state.difficulty.key);
+      return {
+        placedIndices: emptyIndices,
+        correctCount: state.correctCount,
+        won: true,
+        isFirstTryWin: true,
+        luckyCount,
+        dailyOutcome
+      };
+    }
+
+    state.phase = "swapping";
+    startTimer();
+
+    return {
+      placedIndices: emptyIndices,
+      correctCount: state.correctCount,
+      won: false,
+      isFirstTryWin: false,
+      luckyCount: 0,
+      dailyOutcome: null
+    };
+  }
+
   function swapSlots(indexA, indexB) {
     if (!state || state.phase !== "swapping" || indexA === indexB) return null;
     if (state.lockedSlots.includes(indexA) || state.lockedSlots.includes(indexB)) return null;
@@ -258,5 +329,15 @@ window.BottleSort.Game = (function () {
     return state;
   }
 
-  return { startRound, placeBottle, swapSlots, getHintPair, applyHint, getStars, getState, stopTimer };
+  return {
+    startRound,
+    placeBottle,
+    autoPlaceRemaining,
+    swapSlots,
+    getHintPair,
+    applyHint,
+    getStars,
+    getState,
+    stopTimer
+  };
 })();

@@ -351,7 +351,7 @@
   border-radius: var(--radius-md);
   padding: 12px 10px;
   transition: opacity 0.25s ease, max-height 0.3s ease, margin 0.3s ease, padding 0.3s ease;
-  max-height: 220px;
+  max-height: 240px;
   overflow: hidden;
 }
 
@@ -363,6 +363,40 @@
   padding-bottom: 0;
   border-color: transparent;
   pointer-events: none;
+}
+
+.tray-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 0 4px;
+}
+
+.tray-header .row-caption {
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.auto-place-btn {
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.14);
+  color: #bae6fd;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease;
+}
+
+.auto-place-btn:hover {
+  background: rgba(56, 189, 248, 0.24);
+}
+
+.auto-place-btn:active {
+  transform: scale(0.95);
 }
 
 .bottle-tray {

@@ -151,7 +151,7 @@ window.BottleSort.UI = (function () {
       .join("");
   }
 
-  function renderBoard(state, justPlacedIndex = -1) {
+  function renderBoard(state, justPlacedIndices = []) {
     const slotsEl = $("user-slots");
     slotsEl.innerHTML = "";
 
@@ -170,7 +170,7 @@ window.BottleSort.UI = (function () {
         const bottleDiv = document.createElement("div");
         bottleDiv.className = "bottle-item";
         if (selectedSlotIndex === idx) bottleDiv.classList.add("bottle-item--selected");
-        if (justPlacedIndex === idx) bottleDiv.classList.add("bottle-item--just-placed");
+        if (justPlacedIndices.includes(idx)) bottleDiv.classList.add("bottle-item--just-placed");
         bottleDiv.innerHTML = Bottles.getById(bottleId).svg;
         slot.appendChild(bottleDiv);
       } else if (selectedTrayId) {
@@ -201,6 +201,7 @@ window.BottleSort.UI = (function () {
       state.tray.forEach((bottleId) => {
         const wrap = document.createElement("div");
         wrap.className = "tray-slot";
+        wrap.dataset.bottleId = bottleId;
         if (selectedTrayId === bottleId) wrap.classList.add("tray-slot--selected");
 
         const item = document.createElement("div");
@@ -214,7 +215,7 @@ window.BottleSort.UI = (function () {
       });
       $("stage-hint").textContent = selectedTrayId
         ? "Now tap any highlighted slot on top of the box!"
-        : "Tap a bottle below to pick it up. Timer starts once all are placed.";
+        : "Place bottles manually or tap ⚡ Auto-Place. Timer starts once all are placed.";
     } else {
       trayWrap.classList.add("tray-wrap--hidden");
       $("stage-hint").textContent =
@@ -239,6 +240,54 @@ window.BottleSort.UI = (function () {
     renderBoard(Game.getState());
   }
 
+  function handleAutoPlace() {
+    if (isAnimating) return;
+    const state = Game.getState();
+    if (!state || state.phase !== "placing") return;
+
+    selectedTrayId = null;
+
+    // Snapshot DOM positions before updating state
+    const trayMap = {};
+    $("bottle-tray").querySelectorAll(".tray-slot").forEach((wrap) => {
+      const bottleEl = wrap.querySelector(".bottle-item");
+      if (bottleEl) {
+        trayMap[wrap.dataset.bottleId] = {
+          el: bottleEl,
+          rect: bottleEl.getBoundingClientRect()
+        };
+      }
+    });
+
+    const slotRects = {};
+    $("user-slots").querySelectorAll(".slot").forEach((slotEl) => {
+      slotRects[Number(slotEl.dataset.index)] = slotEl.getBoundingClientRect();
+    });
+
+    const result = Game.autoPlaceRemaining();
+    if (!result) return;
+
+    const flights = result.placedIndices
+      .map((slotIdx) => {
+        const bottleId = state.slots[slotIdx];
+        const source = trayMap[bottleId];
+        const toRect = slotRects[slotIdx];
+        if (!source || !toRect) return null;
+        return { sourceEl: source.el, fromRect: source.rect, toRect };
+      })
+      .filter(Boolean);
+
+    isAnimating = true;
+    Sound.playAutoPlace(flights.length);
+
+    Effects.animateAutoPlace(flights, () => {
+      isAnimating = false;
+      renderBoard(state);
+      updateCorrectHud(result.correctCount, state.difficulty.count, null);
+      if (result.won) triggerWin(result);
+    });
+  }
+
   function handleSlotTap(slotIndex) {
     if (isAnimating) return;
     const state = Game.getState();
@@ -249,7 +298,7 @@ window.BottleSort.UI = (function () {
       const result = Game.placeBottle(selectedTrayId, slotIndex);
       selectedTrayId = null;
       Sound.playPlace();
-      renderBoard(state, slotIndex);
+      renderBoard(state, [slotIndex]);
 
       if (result && result.allPlaced) {
         updateCorrectHud(result.correctCount, state.difficulty.count, null);
@@ -424,6 +473,7 @@ window.BottleSort.UI = (function () {
     });
 
     $("btn-hint").addEventListener("click", handleHint);
+    $("btn-auto-place").addEventListener("click", handleAutoPlace);
 
     $("btn-diff-back").addEventListener("click", () => {
       Sound.playClick();

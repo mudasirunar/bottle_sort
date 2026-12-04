@@ -49,6 +49,54 @@ window.BottleSort.Effects = (function () {
     }, 320);
   }
 
+  function animateAutoPlace(flights, onComplete) {
+    if (!flights || flights.length === 0) {
+      onComplete();
+      return;
+    }
+
+    const ghosts = [];
+    const stagger = 45;
+    const duration = 420;
+
+    flights.forEach((flight, idx) => {
+      const { sourceEl, fromRect, toRect } = flight;
+      const ghost = sourceEl.cloneNode(true);
+      ghost.className = "bottle-item bottle-swap-ghost";
+
+      const tilt = (idx % 2 === 0 ? -1 : 1) * (8 + Math.random() * 8);
+      Object.assign(ghost.style, {
+        left: `${fromRect.left}px`,
+        top: `${fromRect.top}px`,
+        width: `${fromRect.width}px`,
+        height: `${fromRect.height}px`,
+        transform: `translate(0px, -10px) rotate(${tilt}deg) scale(1.08)`,
+        transition: `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * stagger}ms`
+      });
+
+      sourceEl.style.visibility = "hidden";
+      document.body.appendChild(ghost);
+      ghosts.push(ghost);
+
+      const targetX = toRect.left + (toRect.width - fromRect.width) / 2;
+      const targetY = toRect.bottom - fromRect.height - 6;
+      const dx = targetX - fromRect.left;
+      const dy = targetY - fromRect.top;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          ghost.style.transform = `translate(${dx}px, ${dy}px) rotate(0deg) scale(1)`;
+        });
+      });
+    });
+
+    const totalTime = duration + (flights.length - 1) * stagger + 35;
+    setTimeout(() => {
+      ghosts.forEach((g) => g.remove());
+      onComplete();
+    }, totalTime);
+  }
+
   function pulseHud(el) {
     el.classList.remove("hud-correct--pop");
     void el.offsetWidth;
@@ -153,5 +201,5 @@ window.BottleSort.Effects = (function () {
     requestAnimationFrame(frame);
   }
 
-  return { animateSwap, pulseHud, launchConfetti, launchMiracleCelebration };
+  return { animateSwap, animateAutoPlace, pulseHud, launchConfetti, launchMiracleCelebration };
 })();

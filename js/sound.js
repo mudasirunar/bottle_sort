@@ -60,6 +60,15 @@ window.BottleSort.Sound = (function () {
     vibrate(15);
   }
 
+  function playAutoPlace(count) {
+    const baseNotes = [392, 440, 494, 523, 587, 659, 784];
+    for (let i = 0; i < count; i++) {
+      const freq = baseNotes[i % baseNotes.length];
+      tone(freq, 0.09, "triangle", 0.1, i * 0.055);
+    }
+    vibrate(20);
+  }
+
   function playSwap() {
     tone(320, 0.08, "sine", 0.1, 0);
     tone(440, 0.08, "sine", 0.1, 0.06);
@@ -141,6 +150,7 @@ window.BottleSort.Sound = (function () {
     playClick,
     playPickup,
     playPlace,
+    playAutoPlace,
     playSwap,
     playHint,
     playFeedback,
