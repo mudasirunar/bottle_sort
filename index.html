@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="./css/screens.css" />
   <link rel="stylesheet" href="./css/board.css" />
   <link rel="stylesheet" href="./css/animations.css" />
+  <link rel="stylesheet" href="./css/history.css" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -23,7 +24,7 @@
     <!-- ==================== HOME SCREEN ==================== -->
     <section id="screen-home" class="screen screen--active" aria-label="Home">
       <div class="home-card">
-        <div class="brand-badge">v0.1.1</div>
+        <div class="brand-badge">v0.1.2</div>
         <h1 class="game-title">Bottle Sort</h1>
         <p class="game-subtitle">Crack the hidden order inside the mystery box.</p>
 
@@ -85,16 +86,13 @@
 
       <!-- Main Board Arena -->
       <main id="board-arena" class="board-arena">
-        <!-- User Placed Bottles Row -->
         <div class="slots-wrapper">
           <div class="row-caption">Your Order</div>
           <div id="user-slots" class="slots-row"></div>
         </div>
 
-        <!-- 3D Flipping Mystery Crate -->
         <div id="mystery-crate" class="mystery-crate">
           <div class="crate-inner">
-            <!-- Front (Hidden) -->
             <div class="crate-face crate-front">
               <div class="crate-tape"></div>
               <div class="crate-badge">?</div>
@@ -102,7 +100,6 @@
               <div class="crate-sublabel">Match all bottles to flip open</div>
             </div>
 
-            <!-- Back (Revealed Secret Bottles) -->
             <div class="crate-face crate-back">
               <div class="row-caption row-caption--secret">Secret Order Revealed!</div>
               <div id="secret-slots" class="slots-row slots-row--secret"></div>
@@ -115,6 +112,18 @@
       <section id="bottle-tray-wrap" class="tray-wrap" aria-label="Available Bottles">
         <div class="row-caption">Tap a Bottle to Pick Up</div>
         <div id="bottle-tray" class="bottle-tray"></div>
+      </section>
+
+      <!-- Collapsible Move History Strip -->
+      <section id="history-panel" class="history-panel hidden" aria-label="Move History">
+        <button id="btn-history-toggle" class="history-header" type="button">
+          <span class="history-header__left">
+            <span>Move History</span>
+            <span id="history-count" class="history-count">0</span>
+          </span>
+          <span class="history-chevron">▾</span>
+        </button>
+        <div id="history-list" class="history-list"></div>
       </section>
     </section>
   </div>
@@ -131,7 +140,7 @@
         <label class="setting-item">
           <div>
             <strong>Sound Effects</strong>
-            <span>Bottle pops, swaps & win fanfare</span>
+            <span>Bottle pops, swaps &amp; win fanfare</span>
           </div>
           <input type="checkbox" id="toggle-sfx" class="switch" />
         </label>
@@ -169,8 +178,8 @@
 
       <ol class="howto-steps">
         <li><strong>Place your bottles:</strong> Tap a bottle in the tray, then tap any empty slot on top of the mystery box.</li>
-        <li><strong>Read the clue:</strong> Once all slots are filled, the game tells you how many bottles are in the exact right position.</li>
-        <li><strong>Swap &amp; deduce:</strong> Tap any two bottles to swap them. Your correct count updates automatically after every swap!</li>
+        <li><strong>Read the clue:</strong> Once all slots are filled, the timer starts and you see how many bottles are in the exact right position.</li>
+        <li><strong>Swap &amp; deduce:</strong> Tap any two bottles to swap them. Check the Move History strip to track what worked!</li>
         <li><strong>Flip the box:</strong> Match 100% of the bottles to flip open the crate and win.</li>
       </ol>
     </div>
@@ -212,6 +221,7 @@
   <script src="./js/sound.js" defer></script>
   <script src="./js/game.js" defer></script>
   <script src="./js/effects.js" defer></script>
+  <script src="./js/history.js" defer></script>
   <script src="./js/ui.js" defer></script>
 </body>
 </html>

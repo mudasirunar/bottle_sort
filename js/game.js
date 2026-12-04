@@ -68,7 +68,8 @@ window.BottleSort.Game = (function () {
       correctCount: null,
       prevCorrectCount: null,
       seconds: 0,
-      isFirstTryWin: false
+      isFirstTryWin: false,
+      history: []
     };
 
     return state;
@@ -92,6 +93,13 @@ window.BottleSort.Game = (function () {
     if (allPlaced) {
       state.correctCount = countMatches(state.slots, state.secretOrder);
       state.prevCorrectCount = state.correctCount;
+      state.history.push({
+        move: 0,
+        order: [...state.slots],
+        correct: state.correctCount,
+        delta: null,
+        swapped: []
+      });
 
       if (state.correctCount === state.difficulty.count) {
         state.phase = "won";
@@ -124,6 +132,14 @@ window.BottleSort.Game = (function () {
     state.correctCount = countMatches(state.slots, state.secretOrder);
 
     const delta = state.correctCount - state.prevCorrectCount;
+    state.history.push({
+      move: state.moves,
+      order: [...state.slots],
+      correct: state.correctCount,
+      delta,
+      swapped: [indexA, indexB]
+    });
+
     let won = false;
     let isNewBest = false;
 

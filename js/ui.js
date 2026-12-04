@@ -1,7 +1,7 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.UI = (function () {
-  const { Config, Storage, Bottles, Sound, Game, Effects } = window.BottleSort;
+  const { Config, Storage, Bottles, Sound, Game, Effects, History } = window.BottleSort;
 
   const $ = (id) => document.getElementById(id);
 
@@ -78,6 +78,7 @@ window.BottleSort.UI = (function () {
     $("hud-delta").className = "hud-delta";
     $("mystery-crate").classList.remove("mystery-crate--revealed", "mystery-crate--miracle");
 
+    History.reset();
     document.documentElement.style.setProperty("--bottle-count", state.difficulty.count);
     renderSecretSlots(state);
     renderBoard(state);
@@ -162,6 +163,8 @@ window.BottleSort.UI = (function () {
             ? "Tap another bottle to swap positions."
             : "Tap any two bottles to swap — auto-checks every move.";
     }
+
+    History.render(state);
   }
 
   function handleTrayTap(bottleId) {
@@ -408,6 +411,7 @@ window.BottleSort.UI = (function () {
   function init() {
     renderHomeShowcase();
     syncSettingsUI();
+    History.init();
     bindEvents();
   }
 
