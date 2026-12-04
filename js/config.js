@@ -1,7 +1,7 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.Config = {
-  VERSION: "0.2.1",
+  VERSION: "0.2.2",
   STORAGE_KEYS: {
     SETTINGS: "bottle_sort_settings_v1",
     SCORES: "bottle_sort_scores_v1"
