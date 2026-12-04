@@ -1,0 +1,383 @@
+window.BottleSort = window.BottleSort || {};
+
+window.BottleSort.UI = (function () {
+  const { Config, Storage, Bottles, Sound, Game, Effects } = window.BottleSort;
+
+  const $ = (id) => document.getElementById(id);
+
+  let selectedTrayId = null;
+  let selectedSlotIndex = null;
+  let isAnimating = false;
+  let toastTimer = null;
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("toast--show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("toast--show"), 2200);
+  }
+
+  function showScreen(screenId) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.remove("screen--active"));
+    $(screenId).classList.add("screen--active");
+    if (screenId === "screen-difficulty") renderDifficultyGrid();
+  }
+
+  function openModal(id) { $(id).classList.add("modal--open"); }
+  function closeModal(id) { $(id).classList.remove("modal--open"); }
+
+  function renderHomeShowcase() {
+    $("home-bottle-showcase").innerHTML = Bottles.getSubset(5).map((b) => b.svg).join("");
+  }
+
+  function renderDifficultyGrid() {
+    const grid = $("difficulty-grid");
+    grid.innerHTML = "";
+    Object.values(Config.DIFFICULTIES).forEach((diff) => {
+      const best = Storage.getBestScore(diff.key);
+      const card = document.createElement("button");
+      card.className = "diff-card";
+      card.innerHTML = `
+        <span class="diff-card__tag">${diff.tag}</span>
+        <span class="diff-card__title">${diff.label}</span>
+        <span class="diff-card__meta">${diff.count} Bottles</span>
+        <span class="diff-card__best">${best ? `Best: ${best.moves} moves` : "No record yet"}</span>
+      `;
+      card.addEventListener("click", () => {
+        Sound.playClick();
+        Sound.syncMusic();
+        beginGame(diff.key);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function beginGame(difficultyKey) {
+    selectedTrayId = null;
+    selectedSlotIndex = null;
+    isAnimating = false;
+
+    const state = Game.startRound(difficultyKey, (sec) => {
+      $("hud-timer").textContent = formatTime(sec);
+    });
+
+    $("hud-difficulty").textContent = `${state.difficulty.label} · ${state.difficulty.count}`;
+    $("hud-moves").textContent = "0";
+    $("hud-timer").textContent = "00:00";
+    $("hud-correct").textContent = "—";
+    $("hud-delta").textContent = "Place all bottles";
+    $("hud-delta").className = "hud-delta";
+    $("mystery-crate").classList.remove("mystery-crate--revealed");
+
+    document.documentElement.style.setProperty("--bottle-count", state.difficulty.count);
+    renderSecretSlots(state);
+    renderBoard(state);
+    showScreen("screen-game");
+  }
+
+  function renderSecretSlots(state) {
+    const container = $("secret-slots");
+    container.innerHTML = state.secretOrder
+      .map(
+        (id, i) => `
+          <div class="slot">
+            <span class="slot__num">${i + 1}</span>
+            <div class="bottle-item">${Bottles.getById(id).svg}</div>
+          </div>`
+      )
+      .join("");
+  }
+
+  function renderBoard(state, justPlacedIndex = -1) {
+    const slotsEl = $("user-slots");
+    slotsEl.innerHTML = "";
+
+    state.slots.forEach((bottleId, idx) => {
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      slot.dataset.index = idx;
+
+      if (bottleId) {
+        slot.classList.add("slot--filled");
+        if (state.phase === "won") slot.classList.add("slot--matched");
+        if (selectedSlotIndex === idx) slot.classList.add("slot--selected");
+
+        const bottleDiv = document.createElement("div");
+        bottleDiv.className = "bottle-item";
+        if (selectedSlotIndex === idx) bottleDiv.classList.add("bottle-item--selected");
+        if (justPlacedIndex === idx) bottleDiv.classList.add("bottle-item--just-placed");
+        bottleDiv.innerHTML = Bottles.getById(bottleId).svg;
+        slot.appendChild(bottleDiv);
+      } else if (selectedTrayId) {
+        slot.classList.add("slot--target");
+      }
+
+      const num = document.createElement("span");
+      num.className = "slot__num";
+      num.textContent = idx + 1;
+      slot.appendChild(num);
+
+      slot.addEventListener("click", () => handleSlotTap(idx));
+      slotsEl.appendChild(slot);
+    });
+
+    // Phase 1 Bottle Tray
+    const trayWrap = $("bottle-tray-wrap");
+    const trayEl = $("bottle-tray");
+    if (state.phase === "placing") {
+      trayWrap.classList.remove("tray-wrap--hidden");
+      trayEl.innerHTML = "";
+      state.tray.forEach((bottleId) => {
+        const wrap = document.createElement("div");
+        wrap.className = "tray-slot";
+        if (selectedTrayId === bottleId) wrap.classList.add("tray-slot--selected");
+
+        const item = document.createElement("div");
+        item.className = "bottle-item";
+        if (selectedTrayId === bottleId) item.classList.add("bottle-item--selected");
+        item.innerHTML = Bottles.getById(bottleId).svg;
+        wrap.appendChild(item);
+
+        wrap.addEventListener("click", () => handleTrayTap(bottleId));
+        trayEl.appendChild(wrap);
+      });
+      $("stage-hint").textContent = selectedTrayId
+        ? "Now tap any highlighted slot on top of the box!"
+        : "Tap a bottle below to pick it up.";
+    } else {
+      trayWrap.classList.add("tray-wrap--hidden");
+      $("stage-hint").textContent =
+        state.phase === "won"
+          ? "All bottles matched! Mystery crate unlocked!"
+          : selectedSlotIndex !== null
+            ? "Tap another bottle to swap positions."
+            : "Tap any two bottles to swap — auto-checks every move.";
+    }
+  }
+
+  function handleTrayTap(bottleId) {
+    if (isAnimating) return;
+    selectedTrayId = selectedTrayId === bottleId ? null : bottleId;
+    if (selectedTrayId) Sound.playPickup();
+    else Sound.playClick();
+    renderBoard(Game.getState());
+  }
+
+  function handleSlotTap(slotIndex) {
+    if (isAnimating) return;
+    const state = Game.getState();
+    if (!state || state.phase === "won") return;
+
+    // Phase 1: Placing bottles
+    if (state.phase === "placing") {
+      if (!selectedTrayId || state.slots[slotIndex] !== null) return;
+      const result = Game.placeBottle(selectedTrayId, slotIndex);
+      selectedTrayId = null;
+      Sound.playPlace();
+      renderBoard(state, slotIndex);
+
+      if (result && result.allPlaced) {
+        updateCorrectHud(result.correctCount, state.difficulty.count, null);
+        if (result.won) triggerWin(result.isNewBest);
+      }
+      return;
+    }
+
+    // Phase 2: Swapping bottles
+    if (selectedSlotIndex === null) {
+      selectedSlotIndex = slotIndex;
+      Sound.playPickup();
+      renderBoard(state);
+      return;
+    }
+
+    if (selectedSlotIndex === slotIndex) {
+      selectedSlotIndex = null;
+      Sound.playClick();
+      renderBoard(state);
+      return;
+    }
+
+    const fromIdx = selectedSlotIndex;
+    const toIdx = slotIndex;
+    selectedSlotIndex = null;
+    isAnimating = true;
+
+    const slotEls = $("user-slots").children;
+    Sound.playSwap();
+
+    Effects.animateSwap(slotEls[fromIdx], slotEls[toIdx], () => {
+      const result = Game.swapSlots(fromIdx, toIdx);
+      isAnimating = false;
+      $("hud-moves").textContent = state.moves;
+      renderBoard(state);
+
+      if (result) {
+        updateCorrectHud(result.correctCount, state.difficulty.count, result.delta);
+        if (result.won) {
+          triggerWin(result.isNewBest);
+        } else {
+          Sound.playFeedback(result.delta);
+        }
+      }
+    });
+  }
+
+  function updateCorrectHud(correct, total, delta) {
+    $("hud-correct").textContent = `${correct} / ${total}`;
+    const deltaEl = $("hud-delta");
+
+    if (delta === null) {
+      deltaEl.textContent = "First check!";
+      deltaEl.className = "hud-delta hud-delta--same";
+    } else if (delta > 0) {
+      deltaEl.textContent = `+${delta} Warmer!`;
+      deltaEl.className = "hud-delta hud-delta--up";
+    } else if (delta < 0) {
+      deltaEl.textContent = `${delta} Colder`;
+      deltaEl.className = "hud-delta hud-delta--down";
+    } else {
+      deltaEl.textContent = "Same count";
+      deltaEl.className = "hud-delta hud-delta--same";
+    }
+
+    Effects.pulseHud($("hud-correct-box"));
+  }
+
+  function triggerWin(isNewBest) {
+    const state = Game.getState();
+    $("mystery-crate").classList.add("mystery-crate--revealed");
+    Sound.playWin();
+    Effects.launchConfetti();
+
+    setTimeout(() => {
+      const stars = Game.getStars();
+      $("win-stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+      $("win-difficulty").textContent = `${state.difficulty.label} · ${state.difficulty.count} Bottles`;
+      $("win-moves").textContent = state.moves;
+      $("win-time").textContent = formatTime(state.seconds);
+      $("win-best-badge").classList.toggle("hidden", !isNewBest);
+      openModal("modal-win");
+    }, 1250);
+  }
+
+  function syncSettingsUI() {
+    const s = Storage.getSettings();
+    $("toggle-sfx").checked = s.sfx;
+    $("toggle-music").checked = s.music;
+    $("toggle-haptics").checked = s.haptics;
+    $("btn-quick-sound").textContent = s.sfx || s.music ? "🔊" : "🔇";
+  }
+
+  function bindEvents() {
+    $("btn-play").addEventListener("click", () => {
+      Sound.playClick();
+      showScreen("screen-difficulty");
+    });
+
+    $("btn-diff-back").addEventListener("click", () => {
+      Sound.playClick();
+      showScreen("screen-home");
+    });
+
+    $("btn-how-to").addEventListener("click", () => {
+      Sound.playClick();
+      openModal("modal-howto");
+    });
+    $("btn-close-howto").addEventListener("click", () => closeModal("modal-howto"));
+
+    $("btn-settings").addEventListener("click", () => {
+      Sound.playClick();
+      syncSettingsUI();
+      openModal("modal-settings");
+    });
+    $("btn-close-settings").addEventListener("click", () => closeModal("modal-settings"));
+
+    ["toggle-sfx", "toggle-music", "toggle-haptics"].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        const updated = {
+          sfx: $("toggle-sfx").checked,
+          music: $("toggle-music").checked,
+          haptics: $("toggle-haptics").checked
+        };
+        Storage.saveSettings(updated);
+        Sound.syncMusic();
+        syncSettingsUI();
+        Sound.playClick();
+      });
+    });
+
+    $("btn-quick-sound").addEventListener("click", () => {
+      const s = Storage.getSettings();
+      const muteAll = s.sfx || s.music;
+      Storage.saveSettings({ ...s, sfx: !muteAll, music: false });
+      Sound.syncMusic();
+      syncSettingsUI();
+    });
+
+    $("btn-reset-scores").addEventListener("click", () => {
+      Storage.clearScores();
+      renderDifficultyGrid();
+      showToast("Best scores cleared");
+    });
+
+    $("btn-game-home").addEventListener("click", () => {
+      Sound.playClick();
+      Game.stopTimer();
+      showScreen("screen-difficulty");
+    });
+
+    $("btn-game-restart").addEventListener("click", () => {
+      Sound.playClick();
+      const state = Game.getState();
+      if (state) beginGame(state.difficulty.key);
+    });
+
+    $("btn-play-again").addEventListener("click", () => {
+      Sound.playClick();
+      closeModal("modal-win");
+      const state = Game.getState();
+      if (state) beginGame(state.difficulty.key);
+    });
+
+    $("btn-win-home").addEventListener("click", () => {
+      Sound.playClick();
+      closeModal("modal-win");
+      showScreen("screen-difficulty");
+    });
+
+    $("btn-share-result").addEventListener("click", () => {
+      const state = Game.getState();
+      if (!state) return;
+      const text = `🍾 Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)\nSolved in ${state.moves} moves (${formatTime(state.seconds)})!`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast("Result copied to clipboard!"));
+      } else {
+        showToast(text);
+      }
+    });
+
+    // Close modals when clicking backdrop
+    document.querySelectorAll(".modal").forEach((m) => {
+      m.addEventListener("click", (e) => {
+        if (e.target === m) m.classList.remove("modal--open");
+      });
+    });
+  }
+
+  function init() {
+    renderHomeShowcase();
+    syncSettingsUI();
+    bindEvents();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+  return { beginGame };
+})();

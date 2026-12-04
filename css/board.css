@@ -1,0 +1,348 @@
+/* Top Bar */
+.game-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.topbar-right {
+  display: flex;
+  gap: 8px;
+}
+
+.difficulty-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* HUD Bar */
+.hud-bar {
+  display: grid;
+  grid-template-columns: 1fr 1.55fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.hud-stat,
+.hud-correct {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hud-correct {
+  background: linear-gradient(180deg, #252c4a, #1a1f36);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.hud-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.hud-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.hud-correct-value {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--accent);
+  line-height: 1.15;
+}
+
+.hud-delta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.hud-delta--up { color: var(--success); }
+.hud-delta--down { color: #f87171; }
+.hud-delta--same { color: var(--info); }
+
+.stage-hint {
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  min-height: 20px;
+}
+
+/* Board Arena */
+.board-arena {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row-caption {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.row-caption--secret {
+  color: #fef3c7;
+  margin-bottom: 6px;
+}
+
+.slots-wrapper {
+  background: rgba(26, 31, 54, 0.7);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 8px 14px;
+}
+
+.slots-row {
+  display: grid;
+  grid-template-columns: repeat(var(--bottle-count, 5), minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+}
+
+.slot {
+  position: relative;
+  height: 102px;
+  border-radius: 12px;
+  border: 2px dashed rgba(148, 163, 184, 0.35);
+  background: rgba(15, 18, 33, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px 2px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.slot__num {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: rgba(148, 163, 184, 0.55);
+}
+
+.slot--filled {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(36, 43, 71, 0.55);
+}
+
+.slot--target {
+  border-color: var(--accent);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.slot--selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.slot--matched {
+  border-color: var(--success);
+  background: rgba(34, 197, 94, 0.15);
+}
+
+/* Bottle Element */
+.bottle-item {
+  width: 100%;
+  max-width: 58px;
+  height: 84px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.bottle-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 82px;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45));
+}
+
+/* 2.5D Flipping Mystery Crate */
+.mystery-crate {
+  perspective: 1100px;
+  height: 146px;
+  width: 100%;
+}
+
+.crate-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mystery-crate--revealed .crate-inner {
+  transform: rotateX(180deg);
+}
+
+.crate-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius-md);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -8px 0 rgba(0, 0, 0, 0.28),
+    0 12px 26px rgba(0, 0, 0, 0.45);
+}
+
+.crate-front {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.04) 0px,
+      rgba(0, 0, 0, 0.04) 24px,
+      transparent 24px,
+      transparent 48px
+    ),
+    linear-gradient(180deg, var(--crate-light), var(--crate-mid) 65%, var(--crate-dark));
+  border: 3px solid #6b3f1d;
+  overflow: hidden;
+}
+
+.crate-tape {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72px;
+  height: 18px;
+  background: rgba(254, 243, 199, 0.55);
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.crate-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #3f220d;
+  color: #fde68a;
+  font-size: 1.5rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.crate-label {
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #2e1607;
+}
+
+.crate-sublabel {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: rgba(46, 22, 7, 0.8);
+  margin-top: 2px;
+}
+
+.crate-back {
+  transform: rotateX(180deg);
+  background: linear-gradient(180deg, #4b2d14, #2e1a0b);
+  border: 3px solid var(--crate-light);
+  justify-content: flex-start;
+}
+
+.slots-row--secret {
+  width: 100%;
+}
+
+.slots-row--secret .slot {
+  height: 92px;
+  border: 1px solid rgba(254, 243, 199, 0.22);
+  background: rgba(0, 0, 0, 0.28);
+  cursor: default;
+}
+
+/* Phase 1 Bottle Tray */
+.tray-wrap {
+  margin-top: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  transition: opacity 0.25s ease, max-height 0.3s ease, margin 0.3s ease, padding 0.3s ease;
+  max-height: 220px;
+  overflow: hidden;
+}
+
+.tray-wrap--hidden {
+  opacity: 0;
+  max-height: 0;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-color: transparent;
+  pointer-events: none;
+}
+
+.bottle-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tray-slot {
+  width: 60px;
+  height: 88px;
+  border-radius: 12px;
+  background: rgba(15, 18, 33, 0.55);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.tray-slot--selected {
+  border-color: var(--accent);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+@media (max-width: 420px) {
+  .app-shell { padding: 10px; }
+  .slot { height: 90px; }
+  .bottle-item { height: 74px; }
+  .mystery-crate { height: 136px; }
+  .slots-row--secret .slot { height: 82px; }
+}

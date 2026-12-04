@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bottle Sort — Hidden Box Puzzle Game</title>
+  <meta name="description" content="Match the hidden bottle order inside the mystery crate using auto-check clues. Play Easy, Medium, Hard, or Extreme!" />
+  <meta property="og:title" content="Bottle Sort — Hidden Box Puzzle Game" />
+  <meta property="og:description" content="Can you crack the hidden bottle order in the fewest moves?" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+
+  <!-- Modular Styles -->
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/screens.css" />
+  <link rel="stylesheet" href="./css/board.css" />
+  <link rel="stylesheet" href="./css/animations.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- ==================== HOME SCREEN ==================== -->
+    <section id="screen-home" class="screen screen--active" aria-label="Home">
+      <div class="home-card">
+        <div class="brand-badge">v0.1.0</div>
+        <h1 class="game-title">Bottle Sort</h1>
+        <p class="game-subtitle">Crack the hidden order inside the mystery box.</p>
+
+        <div id="home-bottle-showcase" class="bottle-showcase" aria-hidden="true"></div>
+
+        <div class="home-actions">
+          <button id="btn-play" class="btn btn--primary btn--lg">Play Game</button>
+          <div class="home-actions-row">
+            <button id="btn-how-to" class="btn btn--secondary">How to Play</button>
+            <button id="btn-settings" class="btn btn--secondary">Settings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIFFICULTY SCREEN ==================== -->
+    <section id="screen-difficulty" class="screen" aria-label="Choose Difficulty">
+      <div class="screen-header">
+        <button id="btn-diff-back" class="icon-btn" aria-label="Back to Home">←</button>
+        <h2>Select Difficulty</h2>
+        <span class="header-spacer"></span>
+      </div>
+
+      <p class="screen-intro">Every round generates a brand-new secret arrangement.</p>
+      <div id="difficulty-grid" class="difficulty-grid"></div>
+    </section>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <section id="screen-game" class="screen" aria-label="Game Board">
+      <header class="game-topbar">
+        <button id="btn-game-home" class="icon-btn" aria-label="Back to Menu">←</button>
+        <div id="hud-difficulty" class="difficulty-pill">Medium · 5</div>
+        <div class="topbar-right">
+          <button id="btn-quick-sound" class="icon-btn" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-game-restart" class="icon-btn" aria-label="Restart Round">↻</button>
+        </div>
+      </header>
+
+      <!-- Stats & Cameraman Feedback -->
+      <div class="hud-bar">
+        <div class="hud-stat">
+          <span class="hud-label">Moves</span>
+          <strong id="hud-moves" class="hud-value">0</strong>
+        </div>
+
+        <div id="hud-correct-box" class="hud-correct">
+          <span class="hud-label">Correct</span>
+          <strong id="hud-correct" class="hud-correct-value">—</strong>
+          <span id="hud-delta" class="hud-delta">Place all bottles</span>
+        </div>
+
+        <div class="hud-stat">
+          <span class="hud-label">Time</span>
+          <strong id="hud-timer" class="hud-value">00:00</strong>
+        </div>
+      </div>
+
+      <p id="stage-hint" class="stage-hint">Tap a bottle below, then tap an empty slot on the box.</p>
+
+      <!-- Main Board Arena -->
+      <main id="board-arena" class="board-arena">
+        <!-- User Placed Bottles Row -->
+        <div class="slots-wrapper">
+          <div class="row-caption">Your Order</div>
+          <div id="user-slots" class="slots-row"></div>
+        </div>
+
+        <!-- 3D Flipping Mystery Crate -->
+        <div id="mystery-crate" class="mystery-crate">
+          <div class="crate-inner">
+            <!-- Front (Hidden) -->
+            <div class="crate-face crate-front">
+              <div class="crate-tape"></div>
+              <div class="crate-badge">?</div>
+              <div class="crate-label">HIDDEN ORDER</div>
+              <div class="crate-sublabel">Match all bottles to flip open</div>
+            </div>
+
+            <!-- Back (Revealed Secret Bottles) -->
+            <div class="crate-face crate-back">
+              <div class="row-caption row-caption--secret">Secret Order Revealed!</div>
+              <div id="secret-slots" class="slots-row slots-row--secret"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Phase 1 Bottle Tray -->
+      <section id="bottle-tray-wrap" class="tray-wrap" aria-label="Available Bottles">
+        <div class="row-caption">Tap a Bottle to Pick Up</div>
+        <div id="bottle-tray" class="bottle-tray"></div>
+      </section>
+    </section>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="modal-settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settings-title">Settings</h3>
+        <button id="btn-close-settings" class="icon-btn icon-btn--sm" aria-label="Close">✕</button>
+      </div>
+
+      <div class="setting-list">
+        <label class="setting-item">
+          <div>
+            <strong>Sound Effects</strong>
+            <span>Bottle pops, swaps & win fanfare</span>
+          </div>
+          <input type="checkbox" id="toggle-sfx" class="switch" />
+        </label>
+
+        <label class="setting-item">
+          <div>
+            <strong>Background Music</strong>
+            <span>Soft ambient puzzle loop</span>
+          </div>
+          <input type="checkbox" id="toggle-music" class="switch" />
+        </label>
+
+        <label class="setting-item">
+          <div>
+            <strong>Vibration (Mobile)</strong>
+            <span>Subtle haptic tap feedback</span>
+          </div>
+          <input type="checkbox" id="toggle-haptics" class="switch" />
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-reset-scores" class="btn btn--danger btn--sm">Reset Best Scores</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HOW TO PLAY MODAL ==================== -->
+  <div id="modal-howto" class="modal" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="howto-title">How to Play</h3>
+        <button id="btn-close-howto" class="icon-btn icon-btn--sm" aria-label="Close">✕</button>
+      </div>
+
+      <ol class="howto-steps">
+        <li><strong>Place your bottles:</strong> Tap a bottle in the tray, then tap any empty slot on top of the mystery box.</li>
+        <li><strong>Read the clue:</strong> Once all slots are filled, the game tells you how many bottles are in the exact right position.</li>
+        <li><strong>Swap &amp; deduce:</strong> Tap any two bottles to swap them. Your correct count updates automatically after every swap!</li>
+        <li><strong>Flip the box:</strong> Match 100% of the bottles to flip open the crate and win.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ==================== WIN MODAL ==================== -->
+  <div id="modal-win" class="modal" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card modal-card--win">
+      <div id="win-stars" class="win-stars" aria-hidden="true">★★★</div>
+      <h3 id="win-title">Box Unlocked!</h3>
+      <p id="win-difficulty" class="win-subtitle">Medium · 5 Bottles</p>
+      <div id="win-best-badge" class="best-badge hidden">New Best Score!</div>
+
+      <div class="win-stats">
+        <div class="win-stat">
+          <span>Moves</span>
+          <strong id="win-moves">0</strong>
+        </div>
+        <div class="win-stat">
+          <span>Time</span>
+          <strong id="win-time">00:00</strong>
+        </div>
+      </div>
+
+      <div class="win-actions">
+        <button id="btn-play-again" class="btn btn--primary">Play Again</button>
+        <button id="btn-share-result" class="btn btn--secondary">Share Result</button>
+        <button id="btn-win-home" class="btn btn--ghost">Change Difficulty</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modular Scripts (in dependency order) -->
+  <script src="./js/config.js" defer></script>
+  <script src="./js/storage.js" defer></script>
+  <script src="./js/bottles.js" defer></script>
+  <script src="./js/sound.js" defer></script>
+  <script src="./js/game.js" defer></script>
+  <script src="./js/effects.js" defer></script>
+  <script src="./js/ui.js" defer></script>
+</body>
+</html>

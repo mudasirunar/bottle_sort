@@ -1,0 +1,65 @@
+window.BottleSort = window.BottleSort || {};
+
+window.BottleSort.Storage = (function () {
+  const { STORAGE_KEYS, DEFAULT_SETTINGS } = window.BottleSort.Config;
+
+  function getSettings() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+      return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+    } catch {
+      return { ...DEFAULT_SETTINGS };
+    }
+  }
+
+  function saveSettings(settings) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function getScores() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.SCORES);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function getBestScore(difficultyKey) {
+    const scores = getScores();
+    return scores[difficultyKey] || null;
+  }
+
+  function saveBestScore(difficultyKey, moves, seconds) {
+    const scores = getScores();
+    const current = scores[difficultyKey];
+    const isNewBest =
+      !current ||
+      moves < current.moves ||
+      (moves === current.moves && seconds < current.seconds);
+
+    if (isNewBest) {
+      scores[difficultyKey] = { moves, seconds };
+      try {
+        localStorage.setItem(STORAGE_KEYS.SCORES, JSON.stringify(scores));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+    return isNewBest;
+  }
+
+  function clearScores() {
+    try {
+      localStorage.removeItem(STORAGE_KEYS.SCORES);
+    } catch {
+      // Ignore
+    }
+  }
+
+  return { getSettings, saveSettings, getBestScore, saveBestScore, clearScores };
+})();

@@ -1,0 +1,81 @@
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Picked-Up Bottle Float & Tilt */
+@keyframes bottleFloat {
+  0%, 100% {
+    transform: translateY(-12px) rotate(-4deg) scale(1.08);
+  }
+  50% {
+    transform: translateY(-18px) rotate(4deg) scale(1.1);
+  }
+}
+
+.bottle-item--selected {
+  animation: bottleFloat 0.9s ease-in-out infinite;
+  filter: drop-shadow(0 16px 14px rgba(245, 158, 11, 0.45));
+  z-index: 5;
+}
+
+/* Drop-In Bounce when Placed */
+@keyframes bottleDrop {
+  0% {
+    transform: translateY(-18px) scale(1.06);
+  }
+  65% {
+    transform: translateY(3px) scale(0.96);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.bottle-item--just-placed {
+  animation: bottleDrop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Target Empty Slot Pulse */
+@keyframes slotPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0);
+  }
+}
+
+.slot--target {
+  animation: slotPulse 1.3s ease-in-out infinite;
+}
+
+/* Correct Count Pop Feedback */
+@keyframes hudPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.hud-correct--pop {
+  animation: hudPop 0.34s ease;
+}
+
+/* Swap Glide Helper (used by js/effects.js) */
+.bottle-swap-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 80;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
