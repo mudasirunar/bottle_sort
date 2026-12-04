@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & Temp Files
+*.log
+npm-debug.log*
+.cache/
+tmp/
+
+# Future Build / Dependency Folders (if Vite or Capacitor is added later)
+node_modules/
+dist/
+build/

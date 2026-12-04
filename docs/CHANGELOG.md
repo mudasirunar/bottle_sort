@@ -1,0 +1,60 @@
+# Changelog
+
+All notable changes to **Bottle Sort** are documented here.
+
+- **Repository:** https://github.com/mudasirunar/bottle_sort
+- **Live URL:** https://mudasirunar.github.io/bottle_sort/
+
+---
+
+## [0.3.1] — UI Polish, Crisp SVG Icons & Mobile Layout
+- Replaced top-bar sound button with a **Settings (`⚙️`)** icon button (ordered left-to-right: Hint → Reset → Settings) so players can switch themes and audio mid-round.
+- Upgraded Back (`<` iOS-style chevron), Reset, Settings, Hint lightbulb (with mobile notification-style count badge), and all 3 Theme Picker icons (Wood, Cardboard, Neon) to custom inline SVGs.
+- Pinned top bars (header + subtitle on Difficulty; top bar + Moves/Correct/Time bento HUD + hint line on Game) to the top of the viewport while centering the play board below.
+- Fixed green border + green fill specificity on hint-locked and winning slots across Wood, Cardboard, and Neon themes.
+- Fixed edge-to-edge theme background on `<html>` (eliminating white overscroll strips while preserving mobile pull-to-refresh).
+- Locked background page scroll globally whenever any modal is open.
+- Cleaned up Daily Locked and Daily Win modals by hiding the redundant "Change Difficulty" button; aligned Classic "Change Difficulty" to route to `#/levels`.
+- Updated Neon active theme chip to a two-tone cyan border with cyan-to-violet gradient glow.
+
+## [0.3.0] — Hash URL Routing & Full Auto-Save / Resume
+- Added `js/router.js` with clean hash routes (`#/`, `#/levels`, `#/play/easy`, `#/play/medium`, `#/play/hard`, `#/play/extreme`, `#/daily`) supporting browser Back/Forward and zero-404 refreshes on GitHub Pages.
+- Added `js/session.js` to continuously auto-save and restore in-progress Classic and Daily games separately (board slots, tray, locked hints, remaining hints, moves, timer, correct count, and full Move History).
+- Added **▶ Resume** button on Home and equal-height top-right **▶ Resume** corner pills on Difficulty cards.
+- Smart save guard: boards are not saved until at least 1 bottle is placed manually or via Auto-Place.
+
+## [0.2.2] — Smart Cross-Device Haptics Module
+- Extracted all vibration logic into dedicated `js/haptics.js` (keeping `js/sound.js` purely audio).
+- Implemented distinct haptic patterns for tap, pickup, place, auto-place, swap, hint, locked-slot tap, warmer/colder feedback, win, and Miracle 1st-Try win.
+- Auto-detects `navigator.vibrate` + touch device (`pointer: coarse` / touch points) so Vibration appears only on supported touch devices (e.g., Android) and stays cleanly hidden on Desktop and iOS (where Apple WebKit blocks the Web Vibration API).
+
+## [0.2.0] — Full-Game Themes (Wood, Cardboard, Neon)
+- Added `css/themes.css` and a live Theme Picker inside Settings persisted to `localStorage`.
+- Built 3 complete full-game atmospheres: **Wood Tabletop** (dark walnut & amber), **Cardboard Studio** (bright viral-reel light theme), and **Neon Arcade** (midnight cyberpunk cyan/violet).
+- Added `?v=X.Y.Z` cache-busting query strings to CSS/JS links in `index.html`.
+
+## [0.1.5] — Flying Auto-Place Button (Capped at ≤ 25% Matches)
+- Added **⚡ Auto-Place** inside the Phase 1 bottle tray to fill remaining empty slots without altering any bottles already placed manually.
+- Enforced a fairness cap (`Math.floor(count * 0.25)` → randomly 0 or 1 correct) so Auto-Place never leaks "all wrong" info and cannot be exploited for lucky starts.
+- Built simultaneous staggered flying animation (`Effects.animateAutoPlace`) with cascading glass-clink audio.
+
+## [0.1.4] — Hint / Lock-In Power-Up
+- Added **💡 Hint** power-up (1 hint on Easy/Medium, 2 on Hard/Extreme/Daily) that swaps 1 wrong bottle into its exact correct slot and locks it (`🔒`) for a `+2 moves` penalty.
+- Protected locked slots from accidental swaps.
+
+## [0.1.3] — Daily Challenge Mode
+- Added `js/daily.js` using a deterministic date-seeded PRNG (Mulberry32) so every player worldwide gets the exact same 6-bottle puzzle each calendar day with zero backend.
+- Added Daily Streak (`🔥`) tracking, post-completion daily lock (opens saved scorecard + share button), and Wordle-style shareable text with live game URL.
+
+## [0.1.2] — Responsive Move History Strip
+- Added `css/history.css` and `js/history.js` displaying miniature bottle thumbnails, swapped-slot highlights, correct count, and warmer/colder delta for every move.
+- Implemented 3 responsive layouts: stacked below board on Mobile (`< 900px`), shared side-by-side grid on Tablet (`900px–1279px`), and dead-center board with floating right-gutter panel on Desktop (`1280px+`).
+
+## [0.1.1] — Timer Timing & Miracle 1st-Try Wins
+- Delayed timer start until all bottles are placed on the board (Phase 1 placement is untimed).
+- Added separate tracking (`bottle_sort_lucky_wins_v1`) for 0-swap **Miracle 1st-Try** wins so normal Best Moves records remain beatable.
+- Added golden multi-burst fireworks (`Effects.launchMiracleCelebration`), grand harp arpeggio (`Sound.playMiracleWin`), and Miracle aura styling.
+
+## [0.1.0] — Initial Release
+- Created modular vanilla HTML/CSS/JS architecture deployed on GitHub Pages.
+- Built 7 custom 2.5D SVG bottles, 4 difficulty levels (Easy 4, Medium 5, Hard 6, Extreme 7), two-stage tap-to-place & auto-check swap loop, 3D flipping mystery crate reveal, confetti celebration, procedural Web Audio API SFX & music, and `localStorage` high scores.
