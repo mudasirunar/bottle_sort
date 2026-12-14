@@ -3,7 +3,7 @@ window.BottleSort = window.BottleSort || {};
 window.BottleSort.Drag = (function () {
   const { Sound, Haptics } = window.BottleSort;
 
-  const DRAG_THRESHOLD = 8;
+  const DRAG_THRESHOLD = 5;
   const TOUCH_LIFT_Y = 26;
   const HIT_PADDING = 10;
 
@@ -59,43 +59,66 @@ window.BottleSort.Drag = (function () {
     });
   }
 
-  function findHoveredSlot(cx, cy) {
+  function cacheDropTargets() {
+    const slotTargets = [];
     const slotsEl = document.getElementById("user-slots");
-    if (!slotsEl) return null;
+    if (slotsEl) {
+      slotsEl.querySelectorAll(".slot").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        slotTargets.push({
+          el,
+          index: Number(el.dataset.index),
+          left: r.left - HIT_PADDING,
+          right: r.right + HIT_PADDING,
+          top: r.top - HIT_PADDING,
+          bottom: r.bottom + HIT_PADDING,
+          midX: r.left + r.width / 2,
+          midY: r.top + r.height / 2
+        });
+      });
+    }
 
-    let bestEl = null;
-    let bestDist = Infinity;
+    let trayTarget = null;
+    const trayWrap = document.getElementById("bottle-tray-wrap");
+    if (trayWrap && !trayWrap.classList.contains("tray-wrap--hidden")) {
+      const r = trayWrap.getBoundingClientRect();
+      trayTarget = {
+        el: trayWrap,
+        left: r.left - HIT_PADDING,
+        right: r.right + HIT_PADDING,
+        top: r.top - HIT_PADDING,
+        bottom: r.bottom + HIT_PADDING
+      };
+    }
 
-    slotsEl.querySelectorAll(".slot").forEach((slotEl) => {
-      const rect = slotEl.getBoundingClientRect();
-      if (
-        cx >= rect.left - HIT_PADDING &&
-        cx <= rect.right + HIT_PADDING &&
-        cy >= rect.top - HIT_PADDING &&
-        cy <= rect.bottom + HIT_PADDING
-      ) {
-        const midX = rect.left + rect.width / 2;
-        const midY = rect.top + rect.height / 2;
-        const dist = Math.hypot(cx - midX, cy - midY);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestEl = slotEl;
-        }
-      }
-    });
-
-    return bestEl;
+    return { slotTargets, trayTarget };
   }
 
-  function isOverTray(cx, cy) {
-    const trayWrap = document.getElementById("bottle-tray-wrap");
-    if (!trayWrap || trayWrap.classList.contains("tray-wrap--hidden")) return false;
-    const rect = trayWrap.getBoundingClientRect();
+  function findHoveredSlot(cx, cy, slotTargets) {
+    let best = null;
+    let bestDist = Infinity;
+
+    for (let i = 0; i < slotTargets.length; i++) {
+      const t = slotTargets[i];
+      if (cx >= t.left && cx <= t.right && cy >= t.top && cy <= t.bottom) {
+        const dist = Math.hypot(cx - t.midX, cy - t.midY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = t;
+        }
+      }
+    }
+
+    return best;
+  }
+
+  function isOverTray(cx, cy, trayTarget) {
+    if (!trayTarget) return false;
     return (
-      cx >= rect.left - HIT_PADDING &&
-      cx <= rect.right + HIT_PADDING &&
-      cy >= rect.top - HIT_PADDING &&
-      cy <= rect.bottom + HIT_PADDING
+      cx >= trayTarget.left &&
+      cx <= trayTarget.right &&
+      cy >= trayTarget.top &&
+      cy <= trayTarget.bottom
     );
   }
 
@@ -139,6 +162,9 @@ window.BottleSort.Drag = (function () {
     active.offsetY = active.startY - rect.top;
     active.liftY = active.pointerType === "touch" ? TOUCH_LIFT_Y : 0;
     active.ghost = createGhost(active.bottleEl, rect);
+    const cached = cacheDropTargets();
+    active.slotTargets = cached.slotTargets;
+    active.trayTarget = cached.trayTarget;
     active.currentTilt = 0;
     active.lastX = e.clientX;
 
@@ -174,14 +200,15 @@ window.BottleSort.Drag = (function () {
     // Hit-test using visual center of the floating bottle
     const cx = x + active.originRect.width / 2;
     const cy = y + active.originRect.height / 2;
-    const hitEl = findHoveredSlot(cx, cy);
-    const hitIdx = hitEl ? Number(hitEl.dataset.index) : null;
+    const hitTarget = findHoveredSlot(cx, cy, active.slotTargets || []);
+    const hitEl = hitTarget ? hitTarget.el : null;
+    const hitIdx = hitTarget ? hitTarget.index : null;
     const overTray =
       !hitEl &&
       state &&
       state.phase === "placing" &&
       active.sourceType === "slot" &&
-      isOverTray(cx, cy);
+      isOverTray(cx, cy, active.trayTarget);
     const hoverKey = hitEl ? `slot:${hitIdx}` : overTray ? "tray" : null;
 
     if (hoverKey !== active.hoverKey) {
@@ -242,9 +269,7 @@ window.BottleSort.Drag = (function () {
 
     if (e.cancelable) e.preventDefault();
 
-    if (!rafId) {
-      rafId = requestAnimationFrame(updateGhostFrame);
-    }
+    updateGhostFrame();
   }
 
   function animateSpringBack(session, onDone) {

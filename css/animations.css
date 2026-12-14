@@ -96,25 +96,26 @@
   font-weight: 700;
   color: #fde047;
 }
-/* Pointer-Event Drag Ghost */
+/* Pointer-Event Drag Ghost (zero transition during active drag for 1:1 cursor tracking) */
 .bottle-drag-ghost {
   position: fixed;
   pointer-events: none;
   z-index: 110;
   will-change: transform;
   transform-origin: center bottom;
-  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(245, 158, 11, 0.35));
+  transition: none;
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.5));
 }
 
 .bottle-drag-ghost--snap {
-  transition: transform 0.17s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bottle-drag-ghost--swap {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 105;
 }
 
 .bottle-drag-ghost--spring {
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
