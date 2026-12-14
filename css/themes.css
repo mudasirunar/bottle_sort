@@ -208,6 +208,54 @@ body[data-theme="cardboard"] .slots-row--secret .slot__num {
   color: rgba(245, 222, 179, 0.7);
 }
 
+
+body[data-theme="cardboard"] .guide-pill {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-color: rgba(180, 83, 9, 0.5);
+  color: #2c1b0e;
+  box-shadow: 0 4px 12px rgba(66, 44, 24, 0.12);
+}
+
+body[data-theme="cardboard"] .guide-pill__step {
+  background: #b45309;
+  color: #fffdf9;
+}
+
+body[data-theme="cardboard"] .guide-pill__close {
+  background: rgba(120, 53, 15, 0.14);
+  color: #78350f;
+}
+
+body[data-theme="cardboard"] .guide-pill__close:hover {
+  background: rgba(120, 53, 15, 0.24);
+}
+
+body[data-theme="cardboard"] .difficulty-pill--vault {
+  background: linear-gradient(135deg, #fef3c7, #fee2e2);
+  border-color: rgba(180, 83, 9, 0.55);
+  color: #7c2d12;
+  box-shadow: 0 2px 10px rgba(180, 83, 9, 0.16);
+}
+
+body[data-theme="cardboard"] .modal-card--fail {
+  background: linear-gradient(170deg, #fff5f5, #fffdf9 62%);
+  border-color: rgba(220, 38, 38, 0.45);
+}
+
+body[data-theme="cardboard"] .fail-badge {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(220, 38, 38, 0.4);
+  color: #b91c1c;
+}
+
+body[data-theme="cardboard"] .fail-note {
+  color: #92400e;
+}
+
+body[data-theme="cardboard"] .hud-value--danger {
+  color: #dc2626;
+}
+
 /* ==================== 3. NEON ARCADE THEME ==================== */
 body[data-theme="neon"] {
   --bg-deep: #070814;
@@ -281,6 +329,23 @@ body[data-theme="neon"] .crate-back {
   background: linear-gradient(180deg, #1d1638, #0f1226);
   border: 2.5px solid #a855f7;
   box-shadow: 0 0 24px rgba(168, 85, 247, 0.35);
+}
+
+
+body[data-theme="neon"] .guide-pill {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #e0f2fe;
+}
+
+body[data-theme="neon"] .guide-pill__step {
+  background: #38bdf8;
+  color: #070814;
+}
+
+body[data-theme="neon"] .guide-pill__close {
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
 }
 
 /* Consistent Green Border + Fill for Hint-Locked & Winning Slots across ALL Themes */
