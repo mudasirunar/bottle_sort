@@ -681,6 +681,13 @@ window.BottleSort.UI = (function () {
     $("toggle-music").checked = s.music;
     $("toggle-haptics").checked = s.haptics;
     $("setting-haptics-row").classList.toggle("hidden", !Haptics.shouldShowSetting());
+    const cgDevice = CrazyGames && CrazyGames.getDeviceType ? CrazyGames.getDeviceType() : null;
+    const isMobileOrTablet =
+      cgDevice === "mobile" ||
+      cgDevice === "tablet" ||
+      (!cgDevice && window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+    const kbItem = $("howto-keyboard-item");
+    if (kbItem) kbItem.classList.toggle("hidden", isMobileOrTablet);
     applyTheme(s.theme);
   }
 
