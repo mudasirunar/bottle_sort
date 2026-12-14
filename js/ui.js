@@ -25,6 +25,9 @@ window.BottleSort.UI = (function () {
   let viewingCompletedDaily = false;
   let toastTimer = null;
   let customCount = Config.CUSTOM_RANGE.DEFAULT;
+  let guideActive = false;
+  let guideStepShown = 0;
+  let guideDismissTimer = null;
 
   function formatTime(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -93,6 +96,73 @@ window.BottleSort.UI = (function () {
   function closeAllModals() {
     document.querySelectorAll(".modal.modal--open").forEach((m) => m.classList.remove("modal--open"));
     syncCrazyGamesGameplay();
+  }
+
+  function dismissGuide(markSeen = true) {
+    clearTimeout(guideDismissTimer);
+    guideDismissTimer = null;
+    guideActive = false;
+    guideStepShown = 0;
+    if (markSeen) Storage.markGuideSeen();
+    const pill = $("first-round-guide");
+    if (pill) pill.classList.add("hidden");
+    const hint = $("stage-hint");
+    if (hint) hint.classList.remove("hidden");
+    const autoBtn = $("btn-auto-place");
+    if (autoBtn) autoBtn.classList.remove("guide-pulse");
+    const hudBox = $("hud-correct-box");
+    if (hudBox) hudBox.classList.remove("guide-pulse");
+  }
+
+  function syncGuide(state) {
+    const pill = $("first-round-guide");
+    const hint = $("stage-hint");
+    const autoBtn = $("btn-auto-place");
+    const hudBox = $("hud-correct-box");
+    if (!pill || !hint) return;
+
+    if (!guideActive || !state || state.phase === "won") {
+      dismissGuide(Boolean(state && state.phase === "won"));
+      return;
+    }
+
+    let step = 0;
+    let text = "";
+
+    if (state.phase === "placing") {
+      step = 1;
+      text = "Drag or tap bottles into slots — or hit ⚡ Auto-Place!";
+    } else if (state.phase === "swapping" && state.moves === 0) {
+      step = 2;
+      text = "That's how many match the box! Drag or tap two bottles to swap.";
+    } else if (state.phase === "swapping" && state.moves === 1) {
+      step = 3;
+      text = "Watch Warmer / Colder clues — match all bottles to flip the crate!";
+    } else {
+      dismissGuide(true);
+      return;
+    }
+
+    hint.classList.add("hidden");
+    pill.classList.remove("hidden");
+
+    if (step !== guideStepShown) {
+      guideStepShown = step;
+      $("guide-step-badge").textContent = `${step}/3`;
+      $("guide-step-text").textContent = text;
+      pill.style.animation = "none";
+      void pill.offsetWidth;
+      pill.style.animation = "";
+
+      if (autoBtn) autoBtn.classList.toggle("guide-pulse", step === 1);
+      if (hudBox) hudBox.classList.toggle("guide-pulse", step === 2);
+
+      clearTimeout(guideDismissTimer);
+      if (step === 3) {
+        Storage.markGuideSeen();
+        guideDismissTimer = setTimeout(() => dismissGuide(true), 4800);
+      }
+    }
   }
 
   function renderHomeShowcase() {
@@ -279,6 +349,9 @@ window.BottleSort.UI = (function () {
     document.documentElement.style.setProperty("--bottle-count", count);
     document.documentElement.dataset.bottleDensity = count >= 9 ? "ultra" : count >= 8 ? "dense" : "normal";
     $("rotate-tip").classList.toggle("hidden", count < 8);
+    clearTimeout(guideDismissTimer);
+    guideStepShown = 0;
+    guideActive = !Storage.hasSeenGuide() && state.phase !== "won";
     renderSecretSlots(state);
     renderBoard(state);
     setActiveScreen("screen-game");
@@ -292,6 +365,7 @@ window.BottleSort.UI = (function () {
     closeModal("modal-howto");
 
     if (route.screen !== "game") {
+      dismissGuide(false);
       Game.saveNow();
       Game.stopTimer();
       document.documentElement.dataset.bottleDensity = "normal";
@@ -421,6 +495,7 @@ window.BottleSort.UI = (function () {
 
     updateHintButton(state);
     History.render(state);
+    syncGuide(state);
   }
 
   function handleTrayTap(bottleId) {
@@ -888,6 +963,11 @@ window.BottleSort.UI = (function () {
 
     $("btn-hint").addEventListener("click", handleHint);
     $("btn-auto-place").addEventListener("click", handleAutoPlace);
+    $("btn-guide-dismiss").addEventListener("click", () => {
+      Sound.playClick();
+      Haptics.tap();
+      dismissGuide(true);
+    });
 
     $("btn-diff-back").addEventListener("click", () => {
       Sound.playClick();

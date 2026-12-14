@@ -3,6 +3,7 @@ window.BottleSort = window.BottleSort || {};
 window.BottleSort.Storage = (function () {
   const { STORAGE_KEYS, DEFAULT_SETTINGS, resolveDifficulty } = window.BottleSort.Config;
   const LUCKY_KEY = "bottle_sort_lucky_wins_v1";
+  const GUIDE_KEY = "bottle_sort_guide_seen_v1";
 
   function getSettings() {
     try {
@@ -95,6 +96,26 @@ window.BottleSort.Storage = (function () {
     }
   }
 
+  function hasSeenGuide() {
+    try {
+      if (localStorage.getItem(GUIDE_KEY) === "1") return true;
+      if (Object.keys(getScores()).length > 0 || Object.keys(getLuckyMap()).length > 0) {
+        return true;
+      }
+      return false;
+    } catch {
+      return true;
+    }
+  }
+
+  function markGuideSeen() {
+    try {
+      localStorage.setItem(GUIDE_KEY, "1");
+    } catch {
+      // Ignore
+    }
+  }
+
   function clearScores() {
     try {
       localStorage.removeItem(STORAGE_KEYS.SCORES);
@@ -113,6 +134,8 @@ window.BottleSort.Storage = (function () {
     recordLuckyWin,
     getLastDifficulty,
     saveLastDifficulty,
+    hasSeenGuide,
+    markGuideSeen,
     clearScores
   };
 })();

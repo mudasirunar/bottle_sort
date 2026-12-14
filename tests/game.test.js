@@ -316,3 +316,17 @@ test("Phase 1 allows freely moving, swapping, replacing, and unplacing bottles a
   assert.equal(state.moves, 0);
   assert.equal(state.phase, "placing");
 });
+
+test("First-round guide flag defaults to unseen for new players and skips returning players", () => {
+  const { Storage } = createBrowserSandbox().BottleSort;
+  assert.equal(Storage.hasSeenGuide(), false);
+
+  Storage.markGuideSeen();
+  assert.equal(Storage.hasSeenGuide(), true);
+
+  // Returning player with an existing best score should also skip the guide
+  const fresh = createBrowserSandbox().BottleSort.Storage;
+  assert.equal(fresh.hasSeenGuide(), false);
+  fresh.saveBestScore("medium", 4, 20);
+  assert.equal(fresh.hasSeenGuide(), true);
+});
