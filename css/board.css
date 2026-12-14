@@ -451,12 +451,14 @@
 
 .bottle-tray {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .tray-slot {
+  flex: 0 1 60px;
+  min-width: 0;
   width: 60px;
   height: 88px;
   border-radius: 12px;
@@ -465,7 +467,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 4px;
+  padding: 4px 2px;
   cursor: pointer;
 }
 
@@ -720,10 +722,21 @@
     font-size: 0.58rem;
   }
 
+  html[data-bottle-density="dense"] .bottle-tray {
+    gap: 3px;
+  }
+
+  html[data-bottle-density="ultra"] .bottle-tray {
+    gap: 2px;
+  }
+
   html[data-bottle-density="dense"] .tray-slot,
   html[data-bottle-density="ultra"] .tray-slot {
-    width: 48px;
-    height: 74px;
+    flex: 1 1 0;
+    max-width: 48px;
+    height: 72px;
+    border-radius: 8px;
+    padding: 3px 1px;
   }
 }
 @media (max-width: 420px) {
