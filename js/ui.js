@@ -13,6 +13,7 @@ window.BottleSort.UI = (function () {
     Router,
     Game,
     Effects,
+    Drag,
     History
   } = window.BottleSort;
 
@@ -79,6 +80,7 @@ window.BottleSort.UI = (function () {
   }
 
   function openModal(id) {
+    if (Drag) Drag.cancel();
     $(id).classList.add("modal--open");
     syncCrazyGamesGameplay();
   }
@@ -232,6 +234,7 @@ window.BottleSort.UI = (function () {
   }
 
   function mountGame(difficultyKey, isDaily = false, forceFresh = false) {
+    if (Drag) Drag.cancel();
     selectedTrayId = null;
     selectedSlotIndex = null;
     isAnimating = false;
@@ -283,6 +286,7 @@ window.BottleSort.UI = (function () {
   }
 
   function handleRoute(route) {
+    if (Drag) Drag.cancel();
     closeModal("modal-win");
     closeModal("modal-settings");
     closeModal("modal-howto");
@@ -342,6 +346,7 @@ window.BottleSort.UI = (function () {
       if (bottleId) {
         slot.classList.add("slot--filled");
         if (isLocked) slot.classList.add("slot--locked");
+        if (state.phase !== "won" && !isLocked) slot.classList.add("slot--draggable");
         if (state.phase === "won") slot.classList.add("slot--matched");
         if (selectedSlotIndex === idx) slot.classList.add("slot--selected");
 
@@ -351,7 +356,7 @@ window.BottleSort.UI = (function () {
         if (justPlacedIndices.includes(idx)) bottleDiv.classList.add("bottle-item--just-placed");
         bottleDiv.innerHTML = Bottles.getById(bottleId).svg;
         slot.appendChild(bottleDiv);
-      } else if (selectedTrayId) {
+      } else if (selectedTrayId || (state.phase === "placing" && selectedSlotIndex !== null)) {
         slot.classList.add("slot--target");
       }
 
@@ -368,6 +373,9 @@ window.BottleSort.UI = (function () {
       }
 
       slot.addEventListener("click", () => handleSlotTap(idx));
+      if (Drag && state.phase !== "won" && bottleId && !isLocked) {
+        Drag.attachDraggable(slot, { sourceType: "slot", slotIndex: idx, bottleId });
+      }
       slotsEl.appendChild(slot);
     });
 
@@ -389,11 +397,16 @@ window.BottleSort.UI = (function () {
         wrap.appendChild(item);
 
         wrap.addEventListener("click", () => handleTrayTap(bottleId));
+        if (Drag) {
+          Drag.attachDraggable(wrap, { sourceType: "tray", bottleId });
+        }
         trayEl.appendChild(wrap);
       });
       $("stage-hint").textContent = selectedTrayId
-        ? "Now tap any highlighted slot on top of the box!"
-        : "Place bottles manually or tap ⚡ Auto-Place. Timer starts once all are placed.";
+        ? "Tap any slot on top of the box to place this bottle."
+        : selectedSlotIndex !== null
+          ? "Tap any slot to move or swap this bottle."
+          : "Drag or tap bottles freely into any slot, or press ⚡ Auto-Place.";
     } else {
       trayWrap.classList.add("tray-wrap--hidden");
       $("stage-hint").textContent =
@@ -403,7 +416,7 @@ window.BottleSort.UI = (function () {
             : "All bottles matched! Mystery crate unlocked!"
           : selectedSlotIndex !== null
             ? "Tap another unlocked bottle to swap positions."
-            : "Tap any two bottles to swap — auto-checks every move.";
+            : "Drag or tap any two bottles to swap — auto-checks every move.";
     }
 
     updateHintButton(state);
@@ -411,7 +424,8 @@ window.BottleSort.UI = (function () {
   }
 
   function handleTrayTap(bottleId) {
-    if (isAnimating) return;
+    if (isAnimating || (Drag && Drag.shouldIgnoreClick())) return;
+    selectedSlotIndex = null;
     selectedTrayId = selectedTrayId === bottleId ? null : bottleId;
     if (selectedTrayId) {
       Sound.playPickup();
@@ -424,7 +438,7 @@ window.BottleSort.UI = (function () {
   }
 
   function handleAutoPlace() {
-    if (isAnimating) return;
+    if (isAnimating || (Drag && Drag.isActive())) return;
     const state = Game.getState();
     if (!state || state.phase !== "placing") return;
 
@@ -471,22 +485,111 @@ window.BottleSort.UI = (function () {
     });
   }
 
+  function commitPlaceBottle(bottleId, slotIndex) {
+    const state = Game.getState();
+    if (!state || state.phase !== "placing") return;
+    const result = Game.placeBottle(bottleId, slotIndex);
+    if (!result) return;
+    selectedTrayId = null;
+    selectedSlotIndex = null;
+    Sound.playPlace();
+    Haptics.place();
+    renderBoard(state, [slotIndex]);
+
+    if (result.allPlaced) {
+      updateCorrectHud(result.correctCount, state.difficulty.count, null);
+      if (result.won) triggerWin(result);
+    }
+  }
+
+  function commitMovePlaced(fromIdx, toIdx, swapped) {
+    const state = Game.getState();
+    if (!state || state.phase !== "placing") return;
+    const result = Game.movePlacedBottle(fromIdx, toIdx);
+    if (!result) return;
+    selectedSlotIndex = null;
+    selectedTrayId = null;
+    if (!swapped) {
+      Sound.playPlace();
+      Haptics.place();
+    }
+    renderBoard(state, swapped ? [] : [toIdx]);
+  }
+
+  function commitUnplace(slotIndex) {
+    const state = Game.getState();
+    if (!state || state.phase !== "placing") return;
+    const result = Game.unplaceBottle(slotIndex);
+    if (!result) return;
+    selectedSlotIndex = null;
+    selectedTrayId = null;
+    Sound.playCancel();
+    Haptics.tap();
+    renderBoard(state);
+  }
+
+  function commitSwap(fromIdx, toIdx) {
+    const state = Game.getState();
+    if (!state || state.phase !== "swapping") return;
+    const result = Game.swapSlots(fromIdx, toIdx);
+    isAnimating = false;
+    $("hud-moves").textContent = state.moves;
+    renderBoard(state);
+
+    if (result) {
+      updateCorrectHud(result.correctCount, state.difficulty.count, result.delta);
+      if (result.won) {
+        triggerWin(result);
+      } else {
+        Sound.playFeedback(result.delta);
+        Haptics.feedback(result.delta);
+      }
+    }
+  }
+
   function handleSlotTap(slotIndex) {
-    if (isAnimating) return;
+    if (isAnimating || (Drag && Drag.shouldIgnoreClick())) return;
     const state = Game.getState();
     if (!state || state.phase === "won") return;
 
     if (state.phase === "placing") {
-      if (!selectedTrayId || state.slots[slotIndex] !== null) return;
-      const result = Game.placeBottle(selectedTrayId, slotIndex);
-      selectedTrayId = null;
-      Sound.playPlace();
-      Haptics.place();
-      renderBoard(state, [slotIndex]);
+      if (selectedTrayId) {
+        commitPlaceBottle(selectedTrayId, slotIndex);
+        return;
+      }
 
-      if (result && result.allPlaced) {
-        updateCorrectHud(result.correctCount, state.difficulty.count, null);
-        if (result.won) triggerWin(result);
+      if (selectedSlotIndex === null) {
+        if (state.slots[slotIndex] === null) return;
+        selectedSlotIndex = slotIndex;
+        Sound.playPickup();
+        Haptics.pickup();
+        renderBoard(state);
+        return;
+      }
+
+      if (selectedSlotIndex === slotIndex) {
+        selectedSlotIndex = null;
+        Sound.playClick();
+        Haptics.tap();
+        renderBoard(state);
+        return;
+      }
+
+      const fromIdx = selectedSlotIndex;
+      const toIdx = slotIndex;
+      selectedSlotIndex = null;
+
+      if (state.slots[toIdx] === null) {
+        commitMovePlaced(fromIdx, toIdx, false);
+      } else {
+        isAnimating = true;
+        const slotEls = $("user-slots").children;
+        Sound.playSwap();
+        Haptics.swap();
+        Effects.animateSwap(slotEls[fromIdx], slotEls[toIdx], () => {
+          isAnimating = false;
+          commitMovePlaced(fromIdx, toIdx, true);
+        });
       }
       return;
     }
@@ -524,25 +627,12 @@ window.BottleSort.UI = (function () {
     Haptics.swap();
 
     Effects.animateSwap(slotEls[fromIdx], slotEls[toIdx], () => {
-      const result = Game.swapSlots(fromIdx, toIdx);
-      isAnimating = false;
-      $("hud-moves").textContent = state.moves;
-      renderBoard(state);
-
-      if (result) {
-        updateCorrectHud(result.correctCount, state.difficulty.count, result.delta);
-        if (result.won) {
-          triggerWin(result);
-        } else {
-          Sound.playFeedback(result.delta);
-          Haptics.feedback(result.delta);
-        }
-      }
+      commitSwap(fromIdx, toIdx);
     });
   }
 
   function handleHint() {
-    if (isAnimating) return;
+    if (isAnimating || (Drag && Drag.isActive())) return;
     const state = Game.getState();
     const pair = Game.getHintPair();
     if (!state || !pair) return;
@@ -701,6 +791,10 @@ window.BottleSort.UI = (function () {
     }
 
     if (e.key === "Escape") {
+      if (Drag && Drag.isActive()) {
+        Drag.cancel();
+        return;
+      }
       if (hasOpenModal()) {
         closeAllModals();
         return;
@@ -714,7 +808,7 @@ window.BottleSort.UI = (function () {
       return;
     }
 
-    if (!isGameScreenActive() || hasOpenModal() || isAnimating) return;
+    if (!isGameScreenActive() || hasOpenModal() || isAnimating || (Drag && Drag.isActive())) return;
 
     const state = Game.getState();
     if (!state || state.phase === "won") return;
@@ -1001,6 +1095,26 @@ window.BottleSort.UI = (function () {
     renderHomeShowcase();
     syncSettingsUI();
     History.init();
+    if (Drag) {
+      Drag.init({
+        canDrag: () => !isAnimating && !hasOpenModal() && isGameScreenActive(),
+        getState: () => Game.getState(),
+        onDragStart: () => {
+          selectedTrayId = null;
+          selectedSlotIndex = null;
+          document
+            .querySelectorAll(".slot--selected, .slot--target, .tray-slot--selected, .bottle-item--selected")
+            .forEach((el) => {
+              el.classList.remove("slot--selected", "slot--target", "tray-slot--selected", "bottle-item--selected");
+            });
+        },
+        onDropPlace: (bottleId, slotIndex) => commitPlaceBottle(bottleId, slotIndex),
+        onDropMovePlaced: (fromIdx, toIdx, swapped) => commitMovePlaced(fromIdx, toIdx, swapped),
+        onDropUnplace: (slotIndex) => commitUnplace(slotIndex),
+        onDropSwap: (fromIdx, toIdx) => commitSwap(fromIdx, toIdx),
+        onDropLocked: () => showToast("That bottle is already locked in place!")
+      });
+    }
     bindEvents();
     Router.init(handleRoute);
 

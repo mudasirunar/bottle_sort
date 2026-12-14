@@ -169,12 +169,18 @@ window.BottleSort.Game = (function () {
 
   function placeBottle(bottleId, slotIndex) {
     if (!state || state.phase !== "placing") return null;
-    if (state.slots[slotIndex] !== null) return null;
+    if (slotIndex < 0 || slotIndex >= state.slots.length) return null;
 
     const trayIdx = state.tray.indexOf(bottleId);
     if (trayIdx === -1) return null;
 
-    state.tray.splice(trayIdx, 1);
+    const displaced = state.slots[slotIndex];
+    if (displaced !== null) {
+      // Replace occupied slot and return the displaced bottle to the tray
+      state.tray.splice(trayIdx, 1, displaced);
+    } else {
+      state.tray.splice(trayIdx, 1);
+    }
     state.slots[slotIndex] = bottleId;
 
     const allPlaced = state.tray.length === 0;
@@ -223,6 +229,37 @@ window.BottleSort.Game = (function () {
       luckyCount,
       dailyOutcome
     };
+  }
+
+  function movePlacedBottle(fromIdx, toIdx) {
+    if (!state || state.phase !== "placing") return null;
+    if (
+      fromIdx === toIdx ||
+      fromIdx < 0 ||
+      toIdx < 0 ||
+      fromIdx >= state.slots.length ||
+      toIdx >= state.slots.length
+    ) {
+      return null;
+    }
+    if (state.slots[fromIdx] === null) return null;
+
+    const swapped = state.slots[toIdx] !== null;
+    [state.slots[fromIdx], state.slots[toIdx]] = [state.slots[toIdx], state.slots[fromIdx]];
+    Session.save(state);
+    return { moved: true, swapped, fromIdx, toIdx };
+  }
+
+  function unplaceBottle(slotIndex) {
+    if (!state || state.phase !== "placing") return null;
+    if (slotIndex < 0 || slotIndex >= state.slots.length) return null;
+    const bottleId = state.slots[slotIndex];
+    if (bottleId === null) return null;
+
+    state.slots[slotIndex] = null;
+    state.tray.push(bottleId);
+    Session.save(state);
+    return { bottleId, slotIndex };
   }
 
   function autoPlaceRemaining() {
@@ -387,6 +424,8 @@ window.BottleSort.Game = (function () {
     restoreRound,
     saveNow,
     placeBottle,
+    movePlacedBottle,
+    unplaceBottle,
     autoPlaceRemaining,
     swapSlots,
     getHintPair,

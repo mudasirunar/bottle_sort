@@ -276,3 +276,43 @@ test("10-bottle palette and Custom Mode (3-10 bottles) work end-to-end", () => {
   assert.equal(state.phase, "won");
   Game.stopTimer();
 });
+
+test("Phase 1 allows freely moving, swapping, replacing, and unplacing bottles at 0 moves", () => {
+  const { BottleSort } = createBrowserSandbox();
+  const { Game } = BottleSort;
+
+  const state = Game.startRound("easy", null, { isDaily: false });
+  const [b0, b1, b2] = [...state.tray];
+
+  // Place first two bottles
+  Game.placeBottle(b0, 0);
+  Game.placeBottle(b1, 1);
+  assert.equal(state.phase, "placing");
+  assert.equal(state.moves, 0);
+
+  // Move placed bottle to an empty slot
+  const mv = Game.movePlacedBottle(0, 2);
+  assert.equal(mv.moved, true);
+  assert.equal(mv.swapped, false);
+  assert.equal(state.slots[0], null);
+  assert.equal(state.slots[2], b0);
+
+  // Swap two placed bottles
+  const sw = Game.movePlacedBottle(1, 2);
+  assert.equal(sw.swapped, true);
+  assert.equal(state.slots[1], b0);
+  assert.equal(state.slots[2], b1);
+
+  // Replace an occupied slot with a bottle from the tray
+  Game.placeBottle(b2, 1);
+  assert.equal(state.slots[1], b2);
+  assert.ok(state.tray.includes(b0), "Displaced bottle returns to tray");
+
+  // Unplace a bottle back to tray
+  const un = Game.unplaceBottle(2);
+  assert.equal(un.bottleId, b1);
+  assert.equal(state.slots[2], null);
+  assert.ok(state.tray.includes(b1));
+  assert.equal(state.moves, 0);
+  assert.equal(state.phase, "placing");
+});

@@ -21,7 +21,7 @@ Run the packaging script from the repo root:
 ```bash
 bash scripts/build-crazygames.sh
 ```
-This creates `dist/bottle-sort-crazygames-v0.5.0.zip` containing only `index.html`, `assets/`, `css/`, and `js/` (total size **< 100 KB** — well under CrazyGames' 20 MB mobile homepage limit and 1,500 file limit).
+This creates `dist/bottle-sort-crazygames-v0.5.1.zip` containing only `index.html`, `assets/`, `css/`, and `js/` (total size **< 100 KB** — well under CrazyGames' 20 MB mobile homepage limit and 1,500 file limit).
 
 ---
 
@@ -68,7 +68,7 @@ This creates `dist/bottle-sort-crazygames-v0.5.0.zip` containing only `index.htm
 - **`R`:** Restart current round.
 - **`Esc`:** Deselect bottle or close open popup.
 
-### Release Notes (`v0.5.0`)
+### Release Notes (`v0.5.1`)
 - Initial CrazyGames release with 4 Classic difficulty levels, Daily Challenge mode, Move History, Hint/Lock-In power-up, 3 visual themes, full keyboard + mouse + touch controls, and CrazyGames SDK v3 integration.
 
 ---
@@ -110,7 +110,7 @@ This creates `dist/bottle-sort-crazygames-v0.5.0.zip` containing only `index.htm
 
 ## 5. Pre-Submission QA Checklist
 Before clicking **Submit** on the CrazyGames Developer Portal:
-- [ ] Run `bash scripts/build-crazygames.sh` and upload `dist/bottle-sort-crazygames-v0.5.0.zip` to the **CrazyGames QA Tool / Preview**.
+- [ ] Run `bash scripts/build-crazygames.sh` and upload `dist/bottle-sort-crazygames-v0.5.1.zip` to the **CrazyGames QA Tool / Preview**.
 - [ ] Verify `index.html` loads cleanly with zero console errors in Chrome, Edge, and Safari.
 - [ ] Test desktop iframe sizes (`907×510`, `821×462`, `1077×606`, `1280×720`) — confirm zero clipped bottles and zero forced scrollbars.
 - [ ] Verify CrazyGames toolbar **Mute** button silences both SFX and Background Music immediately.

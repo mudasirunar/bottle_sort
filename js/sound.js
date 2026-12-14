@@ -74,6 +74,15 @@ window.BottleSort.Sound = (function () {
     tone(540, 0.08, "sine", 0.1, 0.04);
   }
 
+  function playHoverTick() {
+    tone(740, 0.032, "sine", 0.035);
+  }
+
+  function playCancel() {
+    tone(270, 0.06, "sine", 0.065, 0);
+    tone(210, 0.07, "sine", 0.05, 0.035);
+  }
+
   function playPlace() {
     tone(480, 0.07, "triangle", 0.12, 0);
     tone(680, 0.08, "sine", 0.08, 0.04);
@@ -180,6 +189,8 @@ window.BottleSort.Sound = (function () {
   return {
     playClick,
     playPickup,
+    playHoverTick,
+    playCancel,
     playPlace,
     playAutoPlace,
     playSwap,
