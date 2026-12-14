@@ -1,7 +1,7 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.Game = (function () {
-  const { Config, Bottles, Storage, Daily, Session } = window.BottleSort;
+  const { Config, Bottles, Storage, Daily, Campaign, Session } = window.BottleSort;
 
   let state = null;
   let timerId = null;
@@ -58,25 +58,62 @@ window.BottleSort.Game = (function () {
   }
 
   function saveNow() {
-    if (state && state.phase !== "won") Session.save(state);
+    if (state && state.phase !== "won" && state.phase !== "failed") {
+      Session.save(state);
+    }
+  }
+
+  function resolveMode(options = {}) {
+    if (options.mode) return options.mode;
+    return options.isDaily ? "daily" : "classic";
   }
 
   function startRound(difficultyKey, onTick, options = {}) {
     stopTimer();
     tickCallback = onTick || null;
 
-    const isDaily = Boolean(options.isDaily);
-    const diff = isDaily
-      ? Config.DIFFICULTIES.hard
-      : Config.resolveDifficulty(difficultyKey) || Config.DIFFICULTIES.medium;
-    const ids = Bottles.getSubset(diff.count).map((b) => b.id);
+    const mode = resolveMode(options);
+    const isDaily = mode === "daily";
+    const isCampaign = mode === "campaign";
 
+    let diff;
+    let campaignSpec = null;
+
+    if (isCampaign && Campaign) {
+      const targetLevel = options.level || Campaign.getProgress().currentLevel;
+      campaignSpec = Campaign.getLevelSpec(targetLevel);
+      diff = campaignSpec;
+    } else if (isDaily) {
+      const dailyCount = Daily.getDailyCount ? Daily.getDailyCount() : 6;
+      diff = {
+        ...Config.createCustomDifficulty(dailyCount),
+        key: "daily",
+        label: "Daily"
+      };
+    } else {
+      diff = Config.resolveDifficulty(difficultyKey) || Config.DIFFICULTIES.medium;
+    }
+
+    const ids = Bottles.getSubset(diff.count).map((b) => b.id);
     let secretOrder;
     let tray;
 
     if (isDaily) {
       secretOrder = Daily.getDailyOrder(ids);
       tray = Daily.getDailyTray(ids, secretOrder);
+    } else if (isCampaign && campaignSpec && campaignSpec.isVault) {
+      // Per-player deterministic Vault secret order: saved once per player until cleared
+      const savedOrder = Campaign.getSavedVaultOrder(campaignSpec.level);
+      if (savedOrder && savedOrder.length === ids.length && ids.every((id) => savedOrder.includes(id))) {
+        secretOrder = savedOrder;
+      } else {
+        secretOrder = shuffle(ids);
+        Campaign.saveVaultOrder(campaignSpec.level, secretOrder);
+      }
+      tray = shuffle(ids);
+      while (arraysEqual(tray, secretOrder)) {
+        tray = shuffle(ids);
+      }
     } else {
       secretOrder = shuffle(ids);
       tray = shuffle(ids);
@@ -85,14 +122,22 @@ window.BottleSort.Game = (function () {
       }
     }
 
+    const hintsLeft =
+      isCampaign && Campaign ? Campaign.getHints() : (diff.maxHints || 1);
+
     state = {
+      mode,
       difficulty: diff,
+      campaignSpec,
+      campaignLevel: campaignSpec ? campaignSpec.level : null,
+      isVault: Boolean(campaignSpec && campaignSpec.isVault),
+      moveLimit: campaignSpec ? campaignSpec.moveLimit : null,
       isDaily,
       dailyDate: isDaily ? Daily.getFormattedDate() : null,
       secretOrder,
       slots: Array(diff.count).fill(null),
       lockedSlots: [],
-      hintsLeft: diff.maxHints || 1,
+      hintsLeft,
       hintsUsed: 0,
       tray,
       phase: "placing",
@@ -112,15 +157,44 @@ window.BottleSort.Game = (function () {
     stopTimer();
     tickCallback = onTick || null;
 
-    const diff = Config.resolveDifficulty(saved.difficultyKey) || Config.DIFFICULTIES.medium;
+    const mode = saved.mode || (saved.isDaily ? "daily" : "classic");
+    const isDaily = mode === "daily";
+    const isCampaign = mode === "campaign";
+
+    let diff;
+    let campaignSpec = null;
+    if (isCampaign && Campaign) {
+      campaignSpec = Campaign.getLevelSpec(saved.campaignLevel || Campaign.getProgress().currentLevel);
+      diff = campaignSpec;
+    } else if (isDaily) {
+      const count = Array.isArray(saved.secretOrder) ? saved.secretOrder.length : Daily.getDailyCount();
+      diff = {
+        ...Config.createCustomDifficulty(count),
+        key: "daily",
+        label: "Daily"
+      };
+    } else {
+      diff = Config.resolveDifficulty(saved.difficultyKey) || Config.DIFFICULTIES.medium;
+    }
+
+    const hintsLeft =
+      isCampaign && Campaign
+        ? Campaign.getHints()
+        : (saved.hintsLeft ?? (diff.maxHints || 1));
+
     state = {
+      mode,
       difficulty: diff,
-      isDaily: Boolean(saved.isDaily),
-      dailyDate: saved.dailyDate || (saved.isDaily ? Daily.getFormattedDate() : null),
+      campaignSpec,
+      campaignLevel: campaignSpec ? campaignSpec.level : null,
+      isVault: Boolean(campaignSpec && campaignSpec.isVault),
+      moveLimit: saved.moveLimit || (campaignSpec ? campaignSpec.moveLimit : null),
+      isDaily,
+      dailyDate: saved.dailyDate || (isDaily ? Daily.getFormattedDate() : null),
       secretOrder: [...saved.secretOrder],
       slots: [...saved.slots],
       lockedSlots: [...(saved.lockedSlots || [])],
-      hintsLeft: saved.hintsLeft ?? (diff.maxHints || 1),
+      hintsLeft,
       hintsUsed: saved.hintsUsed || 0,
       tray: [...(saved.tray || [])],
       phase: saved.phase || "placing",
@@ -144,26 +218,86 @@ window.BottleSort.Game = (function () {
     return 1;
   }
 
-  function finalizeIfWon() {
-    if (state.correctCount !== state.difficulty.count) {
-      Session.save(state);
-      return { won: false, isNewBest: false, dailyOutcome: null };
-    }
+  function recordFirstTryWin() {
     state.phase = "won";
-    stopTimer();
-    Session.clear(state.isDaily);
+    state.isFirstTryWin = true;
+    Session.clear(state.mode);
 
-    if (state.isDaily) {
+    if (state.mode === "campaign" && Campaign && state.campaignSpec) {
       return {
-        won: true,
-        isNewBest: false,
-        dailyOutcome: Daily.recordWin(state.moves, state.seconds, getStars())
+        dailyOutcome: null,
+        luckyCount: 0,
+        campaignOutcome: Campaign.recordLevelWin(state.campaignSpec, 0, 3)
+      };
+    }
+    if (state.mode === "daily") {
+      return {
+        dailyOutcome: Daily.recordWin(0, 0, 3),
+        luckyCount: 0,
+        campaignOutcome: null
       };
     }
     return {
-      won: true,
-      isNewBest: Storage.saveBestScore(state.difficulty.key, state.moves, state.seconds),
-      dailyOutcome: null
+      dailyOutcome: null,
+      luckyCount: Storage.recordLuckyWin(state.difficulty.key),
+      campaignOutcome: null
+    };
+  }
+
+  function finalizeAfterMove() {
+    if (state.correctCount === state.difficulty.count) {
+      state.phase = "won";
+      stopTimer();
+      Session.clear(state.mode);
+
+      if (state.mode === "campaign" && Campaign && state.campaignSpec) {
+        return {
+          won: true,
+          failed: false,
+          isNewBest: false,
+          dailyOutcome: null,
+          campaignOutcome: Campaign.recordLevelWin(state.campaignSpec, state.moves, getStars())
+        };
+      }
+      if (state.mode === "daily") {
+        return {
+          won: true,
+          failed: false,
+          isNewBest: false,
+          dailyOutcome: Daily.recordWin(state.moves, state.seconds, getStars()),
+          campaignOutcome: null
+        };
+      }
+      return {
+        won: true,
+        failed: false,
+        isNewBest: Storage.saveBestScore(state.difficulty.key, state.moves, state.seconds),
+        dailyOutcome: null,
+        campaignOutcome: null
+      };
+    }
+
+    // Check Vault Challenge move limit failure
+    if (state.isVault && state.moveLimit && state.moves >= state.moveLimit) {
+      state.phase = "failed";
+      stopTimer();
+      Session.clear(state.mode);
+      return {
+        won: false,
+        failed: true,
+        isNewBest: false,
+        dailyOutcome: null,
+        campaignOutcome: null
+      };
+    }
+
+    Session.save(state);
+    return {
+      won: false,
+      failed: false,
+      isNewBest: false,
+      dailyOutcome: null,
+      campaignOutcome: null
     };
   }
 
@@ -176,7 +310,6 @@ window.BottleSort.Game = (function () {
 
     const displaced = state.slots[slotIndex];
     if (displaced !== null) {
-      // Replace occupied slot and return the displaced bottle to the tray
       state.tray.splice(trayIdx, 1, displaced);
     } else {
       state.tray.splice(trayIdx, 1);
@@ -188,6 +321,7 @@ window.BottleSort.Game = (function () {
     let isFirstTryWin = false;
     let luckyCount = 0;
     let dailyOutcome = null;
+    let campaignOutcome = null;
 
     if (allPlaced) {
       state.correctCount = countMatches(state.slots, state.secretOrder);
@@ -201,16 +335,12 @@ window.BottleSort.Game = (function () {
       });
 
       if (state.correctCount === state.difficulty.count) {
-        state.phase = "won";
-        state.isFirstTryWin = true;
-        Session.clear(state.isDaily);
         won = true;
         isFirstTryWin = true;
-        if (state.isDaily) {
-          dailyOutcome = Daily.recordWin(0, 0, 3);
-        } else {
-          luckyCount = Storage.recordLuckyWin(state.difficulty.key);
-        }
+        const winData = recordFirstTryWin();
+        luckyCount = winData.luckyCount;
+        dailyOutcome = winData.dailyOutcome;
+        campaignOutcome = winData.campaignOutcome;
       } else {
         state.phase = "swapping";
         Session.save(state);
@@ -224,10 +354,12 @@ window.BottleSort.Game = (function () {
       allPlaced,
       correctCount: state.correctCount,
       won,
+      failed: false,
       isNewBest: false,
       isFirstTryWin,
       luckyCount,
-      dailyOutcome
+      dailyOutcome,
+      campaignOutcome
     };
   }
 
@@ -305,18 +437,16 @@ window.BottleSort.Game = (function () {
     });
 
     if (state.correctCount === state.difficulty.count) {
-      state.phase = "won";
-      state.isFirstTryWin = true;
-      Session.clear(state.isDaily);
-      const dailyOutcome = state.isDaily ? Daily.recordWin(0, 0, 3) : null;
-      const luckyCount = state.isDaily ? 0 : Storage.recordLuckyWin(state.difficulty.key);
+      const winData = recordFirstTryWin();
       return {
         placedIndices: emptyIndices,
         correctCount: state.correctCount,
         won: true,
+        failed: false,
         isFirstTryWin: true,
-        luckyCount,
-        dailyOutcome
+        luckyCount: winData.luckyCount,
+        dailyOutcome: winData.dailyOutcome,
+        campaignOutcome: winData.campaignOutcome
       };
     }
 
@@ -328,9 +458,11 @@ window.BottleSort.Game = (function () {
       placedIndices: emptyIndices,
       correctCount: state.correctCount,
       won: false,
+      failed: false,
       isFirstTryWin: false,
       luckyCount: 0,
-      dailyOutcome: null
+      dailyOutcome: null,
+      campaignOutcome: null
     };
   }
 
@@ -352,15 +484,17 @@ window.BottleSort.Game = (function () {
       swapped: [indexA, indexB]
     });
 
-    const outcome = finalizeIfWon();
+    const outcome = finalizeAfterMove();
     return {
       correctCount: state.correctCount,
       delta,
       won: outcome.won,
+      failed: outcome.failed,
       isNewBest: outcome.isNewBest,
       isFirstTryWin: false,
       luckyCount: 0,
-      dailyOutcome: outcome.dailyOutcome
+      dailyOutcome: outcome.dailyOutcome,
+      campaignOutcome: outcome.campaignOutcome
     };
   }
 
@@ -383,9 +517,15 @@ window.BottleSort.Game = (function () {
   function applyHint(targetIdx, sourceIdx) {
     if (!state || state.phase !== "swapping" || state.hintsLeft <= 0) return null;
 
+    if (state.mode === "campaign" && Campaign) {
+      if (!Campaign.consumeHint()) return null;
+      state.hintsLeft = Campaign.getHints();
+    } else {
+      state.hintsLeft--;
+    }
+
     [state.slots[targetIdx], state.slots[sourceIdx]] = [state.slots[sourceIdx], state.slots[targetIdx]];
     state.lockedSlots.push(targetIdx);
-    state.hintsLeft--;
     state.hintsUsed++;
     state.moves += 2;
 
@@ -401,18 +541,33 @@ window.BottleSort.Game = (function () {
       swapped: [targetIdx, sourceIdx]
     });
 
-    const outcome = finalizeIfWon();
+    const outcome = finalizeAfterMove();
     return {
       targetIdx,
       sourceIdx,
       correctCount: state.correctCount,
       delta,
       won: outcome.won,
+      failed: outcome.failed,
       isNewBest: outcome.isNewBest,
       isFirstTryWin: false,
       luckyCount: 0,
-      dailyOutcome: outcome.dailyOutcome
+      dailyOutcome: outcome.dailyOutcome,
+      campaignOutcome: outcome.campaignOutcome
     };
+  }
+
+  // Clean internal hook for future Full-Launch rewarded-ad extra moves on Vault fail
+  function addExtraMoves(extra = 3) {
+    if (!state || !state.isVault || !state.moveLimit) return false;
+    const n = Math.max(1, Math.floor(Number(extra) || 0));
+    state.moveLimit += n;
+    if (state.phase === "failed") {
+      state.phase = "swapping";
+      Session.save(state);
+      startTimer();
+    }
+    return true;
   }
 
   function getState() {
@@ -430,6 +585,7 @@ window.BottleSort.Game = (function () {
     swapSlots,
     getHintPair,
     applyHint,
+    addExtraMoves,
     getStars,
     getState,
     stopTimer,

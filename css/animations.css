@@ -153,3 +153,81 @@
 .mystery-crate--warmer {
   animation: crateWarmPulse 0.85s ease-in-out;
 }
+
+/* Vault Mascot Animations */
+@keyframes vaultIntroPop {
+  0% { transform: scale(0.72) translateY(18px); opacity: 0; }
+  65% { transform: scale(1.06) translateY(-4px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes mascotLand {
+  0% { transform: translateX(-50%) translateY(-46px) scale(1.35); opacity: 0; }
+  70% { transform: translateX(-50%) translateY(4px) scale(0.94); opacity: 1; }
+  100% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes mascotIdleBob {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(-1.5deg); }
+  50% { transform: translateX(-50%) translateY(-5px) rotate(1.5deg); }
+}
+
+@keyframes mascotAngry {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg) scale(1); }
+  15% { transform: translateX(calc(-50% - 5px)) translateY(-4px) rotate(-8deg) scale(1.12); }
+  35% { transform: translateX(calc(-50% + 5px)) translateY(-5px) rotate(8deg) scale(1.14); }
+  55% { transform: translateX(calc(-50% - 4px)) translateY(-3px) rotate(-6deg) scale(1.1); }
+  75% { transform: translateX(calc(-50% + 4px)) translateY(-2px) rotate(5deg) scale(1.06); }
+}
+
+@keyframes mascotSmug {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg) scale(1); }
+  25% { transform: translateX(-50%) translateY(-6px) rotate(-6deg) scale(1.08); }
+  50% { transform: translateX(-50%) translateY(-1px) rotate(6deg) scale(1.04); }
+  75% { transform: translateX(-50%) translateY(-5px) rotate(-4deg) scale(1.07); }
+}
+
+@keyframes mascotEvilLaugh {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(-4deg) scale(1.08); }
+  25% { transform: translateX(-50%) translateY(-10px) rotate(6deg) scale(1.18); }
+  50% { transform: translateX(-50%) translateY(-2px) rotate(-6deg) scale(1.12); }
+  75% { transform: translateX(-50%) translateY(-11px) rotate(5deg) scale(1.2); }
+}
+
+@keyframes mascotDefeatedFall {
+  0% { transform: translateX(-50%) translateY(0) rotate(0deg) scale(1.05); opacity: 1; }
+  22% { transform: translateX(-50%) translateY(-14px) rotate(-14deg) scale(1.08); opacity: 1; }
+  100% { transform: translateX(-50%) translateY(82vh) rotate(125deg) scale(0.82); opacity: 0; }
+}
+
+.vault-mascot--land {
+  animation: mascotLand 0.44s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.vault-mascot-dock.mascot--idle {
+  animation: mascotIdleBob 2.2s ease-in-out infinite;
+}
+
+.vault-mascot-dock.mascot--angry {
+  animation: mascotAngry 0.85s ease-in-out;
+  filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.7));
+}
+
+.vault-mascot-dock.mascot--smug {
+  animation: mascotSmug 0.85s ease-in-out;
+  filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.55));
+}
+
+.vault-mascot-dock.mascot--evil-laugh {
+  animation: mascotEvilLaugh 0.52s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.85));
+}
+
+.vault-mascot-dock.mascot--defeated {
+  animation: mascotDefeatedFall 1.05s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+}
+
+/* Fix intro mascot centering (not docked with translateX(-50%)) */
+.vault-intro__mascot {
+  animation: none !important;
+}

@@ -132,6 +132,24 @@ window.BottleSort.Sound = (function () {
     notes.forEach((n, i) => tone(n, 0.28, "triangle", 0.16, i * 0.11));
   }
 
+  function playVaultIntro() {
+    tone(196, 0.22, "sawtooth", 0.08, 0);
+    tone(246.94, 0.22, "triangle", 0.1, 0.14);
+    tone(293.66, 0.34, "sawtooth", 0.09, 0.28);
+  }
+
+  function playVaultFail() {
+    // Mischievous cackling evil-laugh cadence
+    const notes = [440, 392, 415, 349, 370, 293, 261];
+    notes.forEach((n, i) => tone(n, 0.11, "sawtooth", 0.085, i * 0.085));
+  }
+
+  function playVaultDefeat() {
+    // Tumble-down slide followed by victory sparkle
+    const fall = [520, 440, 360, 280, 210];
+    fall.forEach((n, i) => tone(n, 0.09, "triangle", 0.09, i * 0.065));
+  }
+
   function playMiracleWin() {
     const arpeggio = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0];
     arpeggio.forEach((n, i) => tone(n, 0.36, "triangle", 0.16, i * 0.09));
@@ -206,6 +224,9 @@ window.BottleSort.Sound = (function () {
     playFeedback,
     playWin,
     playMiracleWin,
+    playVaultIntro,
+    playVaultFail,
+    playVaultDefeat,
     startMusic,
     stopMusic,
     syncMusic,

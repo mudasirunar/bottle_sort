@@ -54,6 +54,11 @@ window.BottleSort.Daily = (function () {
     return copy;
   }
 
+  function getDailyCount(date = new Date()) {
+    const rand = mulberry32(hashSeed(`count-${getDateKey(date)}`));
+    return 6 + Math.floor(rand() * 3); // 6, 7, or 8 bottles
+  }
+
   function getDailyOrder(ids) {
     return seededShuffle(ids, `secret-${getDateKey()}`);
   }
@@ -129,6 +134,7 @@ window.BottleSort.Daily = (function () {
   return {
     getDateKey,
     getFormattedDate,
+    getDailyCount,
     getDailyOrder,
     getDailyTray,
     getStats,

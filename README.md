@@ -25,6 +25,8 @@ Arrange your bottles above the mystery crate to match the hidden order inside. A
 - [Product Requirements (PRD)](./docs/PRD.md) — Rules, difficulty curves, and roadmap
 - [Deployment & Local Testing](./docs/DEPLOYMENT.md) — Local preview, CrazyGames ZIP build, and GitHub Pages workflow
 - [Store Listing](./docs/STORE_LISTING.md) — App Store / Play Store copy and privacy disclosure
+- [Campaign & Vault System Guide](./docs/CAMPAIGN_SYSTEM.md) — Tier curve, Vault Challenges, Hint Bank, Scoring & Player Guide
+- [Monetization Blueprint](./docs/MONETIZATION_PLAN.md) — Full-Launch CrazyGames ad & Hint Shop wiring
 - [Changelog](./docs/CHANGELOG.md) — Full version history from `v0.1.0` to `v0.5.3`
 
 ## Run Locally & Build for CrazyGames

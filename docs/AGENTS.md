@@ -56,6 +56,8 @@ Welcome! This document gives any AI coding agent or human contributor everything
 | `js/router.js` | Hash URL router (`#/`, `#/levels`, `#/play/:diff`, `#/daily`) |
 | `js/game.js` | Pure game state machine (shuffle, place, auto-place, swap, hint, timer) |
 | `js/effects.js` | Swap glide, staggered flying auto-place, confetti, Miracle fireworks |
+| `js/campaign.js` | Campaign tier curve, Vault Challenges, shared Hint Bank, per-player Vault order lock & Option A scoring |
+| `js/mascot.js` | Tier-themed SVG Vault Mascot renderer & intro/reaction/defeat animations |
 | `js/drag.js` | Pointer-Event drag-and-drop controller with touch/scroll isolation & zero-latency tracking |
 | `js/history.js` | Collapsible Move History renderer |
 | `js/ui.js` | DOM controller binding Router, Game, CrazyGames, Sound, Haptics, Effects, & keyboard shortcuts |

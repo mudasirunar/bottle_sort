@@ -7,8 +7,9 @@ window.BottleSort.Router = (function () {
   function parseHash(rawHash) {
     const clean = (rawHash || "#/").replace(/^#\/?/, "").trim().toLowerCase();
     if (!clean) return { screen: "home" };
-    if (clean === "levels") return { screen: "difficulty" };
-    if (clean === "daily") return { screen: "game", difficulty: "hard", isDaily: true };
+    if (clean === "classic" || clean === "levels") return { screen: "difficulty" };
+    if (clean === "campaign") return { screen: "game", mode: "campaign", isDaily: false };
+    if (clean === "daily") return { screen: "game", mode: "daily", difficulty: "daily", isDaily: true };
 
     if (clean.startsWith("play/custom/")) {
       const n = Number(clean.slice("play/custom/".length));
@@ -17,7 +18,7 @@ window.BottleSort.Router = (function () {
         n >= Config.CUSTOM_RANGE.MIN &&
         n <= Config.CUSTOM_RANGE.MAX
       ) {
-        return { screen: "game", difficulty: `custom_${n}`, isDaily: false };
+        return { screen: "game", mode: "classic", difficulty: `custom_${n}`, isDaily: false };
       }
       return { screen: "home" };
     }
@@ -25,16 +26,17 @@ window.BottleSort.Router = (function () {
     if (clean.startsWith("play/")) {
       const diffKey = clean.slice(5);
       if (Config.resolveDifficulty(diffKey)) {
-        return { screen: "game", difficulty: diffKey, isDaily: false };
+        return { screen: "game", mode: "classic", difficulty: diffKey, isDaily: false };
       }
     }
     return { screen: "home" };
   }
 
   function buildHash(route) {
-    if (route.screen === "difficulty") return "#/levels";
+    if (route.screen === "difficulty") return "#/classic";
     if (route.screen === "game") {
-      if (route.isDaily) return "#/daily";
+      if (route.mode === "campaign") return "#/campaign";
+      if (route.isDaily || route.mode === "daily") return "#/daily";
       const key = route.difficulty || "medium";
       const customMatch = /^custom_(\d+)$/.exec(key);
       if (customMatch) return `#/play/custom/${customMatch[1]}`;

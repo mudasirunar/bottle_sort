@@ -49,6 +49,7 @@ function createBrowserSandbox() {
     "js/storage.js",
     "js/bottles.js",
     "js/daily.js",
+    "js/campaign.js",
     "js/session.js",
     "js/router.js",
     "js/game.js"
@@ -207,9 +208,11 @@ test("Router parses all valid routes and falls back to home", () => {
   const { Router } = createBrowserSandbox().BottleSort;
   const parse = (h) => ({ ...Router.parseHash(h) });
   assert.deepEqual(parse("#/"), { screen: "home" });
+  assert.deepEqual(parse("#/classic"), { screen: "difficulty" });
   assert.deepEqual(parse("#/levels"), { screen: "difficulty" });
-  assert.deepEqual(parse("#/daily"), { screen: "game", difficulty: "hard", isDaily: true });
-  assert.deepEqual(parse("#/play/extreme"), { screen: "game", difficulty: "extreme", isDaily: false });
+  assert.deepEqual(parse("#/campaign"), { screen: "game", mode: "campaign", isDaily: false });
+  assert.deepEqual(parse("#/daily"), { screen: "game", mode: "daily", difficulty: "daily", isDaily: true });
+  assert.deepEqual(parse("#/play/extreme"), { screen: "game", mode: "classic", difficulty: "extreme", isDaily: false });
   assert.deepEqual(parse("#/play/invalid"), { screen: "home" });
 });
 
@@ -241,6 +244,7 @@ test("10-bottle palette and Custom Mode (3-10 bottles) work end-to-end", () => {
   // Router & Config resolution for Custom Mode
   assert.deepEqual({ ...Router.parseHash("#/play/custom/10") }, {
     screen: "game",
+    mode: "classic",
     difficulty: "custom_10",
     isDaily: false
   });
@@ -329,4 +333,106 @@ test("First-round guide flag defaults to unseen for new players and skips return
   assert.equal(fresh.hasSeenGuide(), false);
   fresh.saveBestScore("medium", 4, 20);
   assert.equal(fresh.hasSeenGuide(), true);
+});
+
+test("Campaign tier curve, Vault move limits, per-player Vault order lock, shared Hint Bank, and scoring", () => {
+  const { Campaign, Game, Storage } = createBrowserSandbox().BottleSort;
+
+  // Tier specs & Vault move limits
+  const l1 = Campaign.getLevelSpec(1);
+  assert.equal(l1.count, 4);
+  assert.equal(l1.isVault, false);
+  assert.equal(l1.tier, "early");
+
+  const l10 = Campaign.getLevelSpec(10);
+  assert.equal(l10.isVault, true);
+  assert.equal(l10.count, 7);
+  assert.equal(l10.moveLimit, 16);
+
+  const l30 = Campaign.getLevelSpec(30);
+  assert.equal(l30.count, 7);
+  assert.equal(l30.moveLimit, 14);
+
+  const l40 = Campaign.getLevelSpec(40);
+  assert.equal(l40.tier, "mid");
+  assert.equal(l40.count, 10);
+  assert.equal(l40.moveLimit, 26);
+
+  const l120 = Campaign.getLevelSpec(120);
+  assert.equal(l120.tier, "late");
+  assert.equal(l120.count, 10);
+  assert.equal(l120.moveLimit, 16);
+
+  const l200 = Campaign.getLevelSpec(200);
+  assert.equal(l200.moveLimit, 16, "Move limit floor stays at 16 in deep Master Tier");
+
+  // Shared Hint Bank starts at 3 and decreases across levels
+  assert.equal(Campaign.getHints(), 3);
+  const s1 = Game.startRound(null, null, { mode: "campaign", level: 1 });
+  assert.equal(s1.hintsLeft, 3);
+  Game.autoPlaceRemaining();
+  if (s1.phase === "swapping") {
+    const pair = Game.getHintPair();
+    if (pair) Game.applyHint(pair.targetIdx, pair.sourceIdx);
+    assert.equal(Campaign.getHints(), 2);
+  }
+  Game.stopTimer();
+
+  // Vault Challenge locks secret order per player on retries, fails at moveLimit, and supports addExtraMoves
+  const v1 = Game.startRound(null, null, { mode: "campaign", level: 10 });
+  const firstOrder = [...v1.secretOrder];
+  Game.stopTimer();
+
+  const v2 = Game.startRound(null, null, { mode: "campaign", level: 10 });
+  assert.deepEqual([...v2.secretOrder], firstOrder, "Vault retry must keep the same secret order for this player");
+  Game.autoPlaceRemaining();
+
+  // Force swaps until move limit triggers fail (keeping non-solved state)
+  while (v2.phase === "swapping" && v2.moves < v2.moveLimit) {
+    // Swap two indices that won't solve all 7 bottles accidentally
+    Game.swapSlots(0, 1);
+    if (v2.phase === "swapping" && v2.moves < v2.moveLimit) {
+      Game.swapSlots(0, 1);
+    }
+  }
+  assert.equal(v2.phase, "failed");
+  assert.equal(Game.addExtraMoves(3), true);
+  assert.equal(v2.phase, "swapping");
+  assert.equal(v2.moveLimit, 19);
+  Game.addExtraMoves(7);
+
+  // Solve Vault 10 -> awards +1 hint, points, clears saved vault order, and advances level
+  const hintsBeforeWin = Campaign.getHints();
+  while (v2.phase === "swapping") {
+    let swapped = false;
+    for (let i = 0; i < v2.secretOrder.length; i++) {
+      if (v2.slots[i] !== v2.secretOrder[i]) {
+        const j = v2.slots.indexOf(v2.secretOrder[i]);
+        Game.swapSlots(i, j);
+        swapped = true;
+        break;
+      }
+    }
+    if (!swapped) break;
+  }
+  assert.equal(v2.phase, "won");
+  assert.equal(Campaign.getHints(), hintsBeforeWin + 1);
+  assert.equal(Campaign.getSavedVaultOrder(10), null);
+  assert.ok(Campaign.getProgress().totalScore > 0);
+  assert.equal(Storage.hasSeenGuide(), true, "Returning Campaign player skips first-round guide");
+  Game.stopTimer();
+});
+
+test("Daily Challenge picks deterministic 6-8 bottle count per date", () => {
+  const { Daily } = createBrowserSandbox().BottleSort;
+  const counts = new Set();
+  for (let day = 1; day <= 20; day++) {
+    const d = new Date(2026, 11, day);
+    const c1 = Daily.getDailyCount(d);
+    const c2 = Daily.getDailyCount(d);
+    assert.equal(c1, c2);
+    assert.ok(c1 >= 6 && c1 <= 8, `Expected 6..8, got ${c1}`);
+    counts.add(c1);
+  }
+  assert.ok(counts.size >= 2, "Daily bottle count should vary across dates");
 });

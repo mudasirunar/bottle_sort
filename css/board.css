@@ -887,3 +887,140 @@ body.is-dragging * {
     font-size: 0.76rem;
   }
 }
+
+/* Vault Challenge HUD & Perched Mascot */
+.hud-correct {
+  position: relative;
+  overflow: visible;
+}
+
+.difficulty-pill--vault {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(220, 38, 38, 0.22));
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #fde68a;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.22);
+}
+
+.hud-value--danger {
+  color: #f87171;
+  animation: hudPop 0.65s ease-in-out infinite;
+}
+
+#screen-game.screen--vault .hud-bar {
+  margin-top: 26px;
+}
+
+.vault-mascot-dock {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58px;
+  height: 52px;
+  pointer-events: none;
+  z-index: 120;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  transition: opacity 0.22s ease;
+}
+
+.vault-mascot--waiting {
+  opacity: 0;
+}
+
+.vault-mascot-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Mascot Face State Switching */
+.vault-mascot-dock .vm-face { display: none; }
+.vault-mascot-dock.mascot--idle .vm-face--idle { display: inline; }
+.vault-mascot-dock.mascot--angry .vm-face--angry { display: inline; }
+.vault-mascot-dock.mascot--smug .vm-face--smug { display: inline; }
+.vault-mascot-dock.mascot--evil-laugh .vm-face--evil { display: inline; }
+.vault-mascot-dock.mascot--defeated .vm-face--defeated { display: inline; }
+
+/* Full-Screen Vault Intro Overlay */
+.vault-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at center, rgba(15, 18, 33, 0.82), rgba(7, 9, 18, 0.94));
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  transition: opacity 0.26s ease;
+  cursor: pointer;
+}
+
+.vault-intro--show {
+  opacity: 1;
+}
+
+.vault-intro__card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: vaultIntroPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vault-intro__eyebrow {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.65);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.vault-intro[data-tier="mid"] .vault-intro__eyebrow {
+  background: rgba(220, 38, 38, 0.22);
+  border-color: rgba(248, 113, 113, 0.7);
+  color: #fecaca;
+}
+
+.vault-intro[data-tier="late"] .vault-intro__eyebrow {
+  background: rgba(124, 58, 237, 0.28);
+  border-color: rgba(56, 189, 248, 0.75);
+  color: #bae6fd;
+}
+
+.vault-intro__mascot {
+  width: 118px;
+  height: 106px;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.6));
+  animation: mascotIdleBob 0.9s ease-in-out infinite;
+}
+
+.vault-intro__mascot .vm-face { display: none; }
+.vault-intro__mascot .vm-face--idle { display: inline; }
+
+.vault-intro__name {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.vault-intro__sub {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+@media (max-height: 640px) {
+  #screen-game.screen--vault .hud-bar {
+    margin-top: 20px;
+  }
+  .vault-mascot-dock {
+    top: -33px;
+    width: 48px;
+    height: 43px;
+  }
+}

@@ -99,6 +99,10 @@ window.BottleSort.Storage = (function () {
   function hasSeenGuide() {
     try {
       if (localStorage.getItem(GUIDE_KEY) === "1") return true;
+      const campaign = window.BottleSort.Campaign;
+      if (campaign && campaign.getProgress().currentLevel > 1) {
+        return true;
+      }
       if (Object.keys(getScores()).length > 0 || Object.keys(getLuckyMap()).length > 0) {
         return true;
       }

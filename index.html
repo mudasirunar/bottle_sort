@@ -35,26 +35,24 @@
         <div id="home-bottle-showcase" class="bottle-showcase" aria-hidden="true"></div>
 
         <div class="home-actions">
-          <button id="btn-resume" class="btn btn--resume hidden" type="button">
-            <span class="daily-btn-left">
-              <span id="resume-btn-title" class="daily-btn-title">▶ Resume Classic</span>
-              <span id="resume-btn-sub" class="daily-btn-sub">Continue where you left off</span>
+          <button id="btn-play" class="btn btn--primary btn--campaign" type="button">
+            <span class="campaign-btn-left">
+              <span id="campaign-btn-title" class="campaign-btn-title">Play · Level 1</span>
+              <span id="campaign-btn-sub" class="campaign-btn-sub">Campaign · 4 Bottles</span>
             </span>
-            <span id="resume-btn-pill" class="daily-streak-pill">00:00</span>
+            <span id="campaign-btn-pill" class="campaign-score-pill">★ 0</span>
           </button>
-
-          <button id="btn-play" class="btn btn--primary btn--lg" type="button">Play Now</button>
 
           <button id="btn-daily" class="btn btn--daily" type="button">
             <span class="daily-btn-left">
               <span id="daily-btn-title" class="daily-btn-title">Daily Challenge</span>
-              <span id="daily-btn-sub" class="daily-btn-sub">6 Bottles · Same puzzle for everyone</span>
+              <span id="daily-btn-sub" class="daily-btn-sub">Daily mystery crate</span>
             </span>
             <span id="daily-streak-pill" class="daily-streak-pill">🔥 0</span>
           </button>
 
           <div class="home-actions-row home-actions-row--three">
-            <button id="btn-levels" class="btn btn--secondary btn--sm" type="button">Levels</button>
+            <button id="btn-levels" class="btn btn--secondary btn--sm" type="button">Classic</button>
             <button id="btn-how-to" class="btn btn--secondary btn--sm" type="button">How to Play</button>
             <button id="btn-settings" class="btn btn--secondary btn--sm" type="button">Settings</button>
           </div>
@@ -70,7 +68,7 @@
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
-        <h2>Select Difficulty</h2>
+        <h2>Classic Mode</h2>
         <span class="header-spacer"></span>
       </div>
 
@@ -153,6 +151,7 @@
         </div>
 
         <div id="hud-correct-box" class="hud-correct">
+          <div id="vault-mascot-dock" class="vault-mascot-dock hidden" aria-hidden="true"></div>
           <span class="hud-label">Correct</span>
           <strong id="hud-correct" class="hud-correct-value">—</strong>
           <span id="hud-delta" class="hud-delta">Place all bottles</span>
@@ -340,9 +339,44 @@
 
       <div class="win-actions">
         <button id="btn-play-again" class="btn btn--primary" type="button">Play Again</button>
-        <button id="btn-share-result" class="btn btn--secondary" type="button">Share Result</button>
-        <button id="btn-win-home" class="btn btn--ghost" type="button">Change Difficulty</button>
+        <button id="btn-win-home" class="btn btn--secondary" type="button">Change Difficulty</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== VAULT FAIL MODAL ==================== -->
+  <div id="modal-fail" class="modal" role="dialog" aria-modal="true" aria-labelledby="fail-title">
+    <div class="modal-card modal-card--fail">
+      <div class="fail-badge">👑 VAULT LOCKED</div>
+      <h3 id="fail-title">Out of Moves!</h3>
+      <p id="fail-subtitle" class="win-subtitle">Vault Challenge · Level 10</p>
+      <div class="fail-note">Same secret order — try again and crack it!</div>
+
+      <div class="win-stats">
+        <div class="win-stat">
+          <span>Moves</span>
+          <strong id="fail-moves">16 / 16</strong>
+        </div>
+        <div class="win-stat">
+          <span>Matched</span>
+          <strong id="fail-matched">0 / 7</strong>
+        </div>
+      </div>
+
+      <div class="win-actions">
+        <button id="btn-retry-vault" class="btn btn--primary" type="button">Retry Vault</button>
+        <button id="btn-fail-home" class="btn btn--secondary" type="button">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VAULT INTRO OVERLAY ==================== -->
+  <div id="vault-intro-overlay" class="vault-intro hidden" role="status" aria-live="polite">
+    <div class="vault-intro__card">
+      <div class="vault-intro__eyebrow">👑 VAULT CHALLENGE</div>
+      <div id="vault-intro-svg" class="vault-intro__mascot"></div>
+      <h2 id="vault-intro-name" class="vault-intro__name">Iron Crate · Level 10</h2>
+      <p id="vault-intro-sub" class="vault-intro__sub">7 Bottles · 16 Moves Limit</p>
     </div>
   </div>
 
@@ -356,10 +390,12 @@
   <script src="./js/bottles.js?v=0.5.3" defer></script>
   <script src="./js/sound.js?v=0.5.3" defer></script>
   <script src="./js/daily.js?v=0.5.3" defer></script>
+  <script src="./js/campaign.js?v=0.5.3" defer></script>
   <script src="./js/session.js?v=0.5.3" defer></script>
   <script src="./js/router.js?v=0.5.3" defer></script>
   <script src="./js/game.js?v=0.5.3" defer></script>
   <script src="./js/effects.js?v=0.5.3" defer></script>
+  <script src="./js/mascot.js?v=0.5.3" defer></script>
   <script src="./js/drag.js?v=0.5.3" defer></script>
   <script src="./js/history.js?v=0.5.3" defer></script>
   <script src="./js/ui.js?v=0.5.3" defer></script>
