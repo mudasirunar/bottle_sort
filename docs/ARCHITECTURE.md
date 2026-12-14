@@ -5,7 +5,7 @@
 - **Small Single-Responsibility Modules:** Every file owns one clear concern and attaches to the shared `window.BottleSort` namespace so it works without CORS/bundler issues even on `file://`.
 - **Relative Paths Everywhere:** All local stylesheets, scripts, and SVGs use relative `./` paths so the game works on root domains, GitHub Pages subpaths, and CrazyGames CDN paths.
 
-## 2. Project File Structure (`v0.4.0`)
+## 2. Project File Structure (`v0.5.0`)
 ```text
 bottle_sort/
 ├── index.html                   # App shell, CrazyGames SDK v3 tag, screens, modals
@@ -24,7 +24,7 @@ bottle_sort/
 │   ├── crazygames.js            # CrazyGames SDK v3 safe adapter (lifecycle, mute sync, device, ads)
 │   ├── storage.js               # localStorage wrapper for settings, best scores, lucky wins, last diff
 │   ├── haptics.js               # Device/API detection (SDK-aware) & distinct vibration patterns
-│   ├── bottles.js               # 7 custom 2.5D inline SVG bottle definitions
+│   ├── bottles.js               # 10 custom 2.5D inline SVG bottle definitions
 │   ├── sound.js                 # Web Audio API synthesized SFX + music loop + iOS/platform mute sync
 │   ├── daily.js                 # Mulberry32 date-seeded daily puzzle generator & streak tracker
 │   ├── session.js               # Auto-save/resume snapshots (Classic & Daily separated)

@@ -80,7 +80,7 @@ window.BottleSort.Config = (function () {
   }
 
   return {
-    VERSION: "0.4.0",
+    VERSION: "0.5.0",
     STORAGE_KEYS: {
       SETTINGS: "bottle_sort_settings_v1",
       SCORES: "bottle_sort_scores_v1",

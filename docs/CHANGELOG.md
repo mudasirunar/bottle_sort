@@ -7,7 +7,16 @@ All notable changes to **Bottle Sort** are documented here, aligned with Git rel
 
 ---
 
-## [0.4.0] — 2026-12-15 *(In Progress on `feat/crazygames-launch` — tag `v0.4.0` after merging to `main`)*
+## [0.5.0] — 2026-12-15 (`tag: v0.5.0`)
+- Expanded the 2.5D SVG bottle palette from 7 to **10 distinct bottles** (`js/bottles.js`): added **Berry Rose** (magenta + heart emblem), **Arctic Mint** (teal + cross emblem), and **Dark Espresso** (charcoal + gold diagonal stripes).
+- Added **Custom Crate Mode (`3–10` bottles)** on Select Difficulty with `−`/`+` stepper, slider, auto-scaled hints (`1`–`3`) and star thresholds, per-count Best Scores & Auto-Save/Resume, and clean hash routes (`#/play/custom/10`).
+- Implemented **Option 1 Slim 1-Row Responsive Scaling** for 8–10 bottles (`css/board.css`, `css/history.css`): preserves the iconic single horizontal row on mobile with a gentle portrait-only rotate tip, widens desktop/landscape play area to `720px`, keeps the placement tray in a single centered row, and supports keyboard key `0` for slot 10.
+- Added a direct **Home** icon button alongside `<` Back in the game top bar (`index.html`, `js/ui.js`) while keeping auto-save/resume intact.
+- Fixed **How to Play** to hide keyboard shortcuts on touch-only mobile/tablet devices while keeping the universal Auto-Save tip visible.
+- Fixed the Home screen secondary button when a paused game exists to say **Choose Difficulty** and open `#/levels` without wiping the saved game, while preserving 1-click **Play Now** for new players.
+- Added GitHub Actions CI (`.github/workflows/ci.yml`) and zero-dependency Node test suite (`tests/game.test.js`, 9 tests including cross-file version parity and CrazyGames ZIP validation).
+
+## [0.4.0] — 2026-12-15 (`tag: v0.4.0`)
 - Added `js/crazygames.js` — safe **CrazyGames SDK v3** adapter (`init`, `loadingStart`/`loadingStop`, `gameplayStart`/`gameplayStop`, `happytime`, live platform `muteAudio` listener, `systemInfo` device detection, and Full-Launch ad hooks disabled by default for Basic Launch).
 - Upgraded `js/sound.js` with external/platform mute synchronization, iOS `touchend`/`pointerdown` AudioContext resumption, and automatic background music pause/resume on `visibilitychange`.
 - Upgraded `js/haptics.js` to prefer CrazyGames SDK device detection so touchscreen laptops do not trigger mobile vibration settings.
