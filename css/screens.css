@@ -714,3 +714,20 @@ body:has(.modal--open) {
 .modal-card--fail #btn-retry-vault:hover {
   background: linear-gradient(135deg, #f87171, #ef4444);
 }
+
+/* Daily Challenge Win Modal */
+.modal-card--daily {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(170deg, #132238, #1a1f36 64%);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55), 0 0 26px rgba(56, 189, 248, 0.16);
+}
+
+.modal-card--daily .win-stat {
+  border-color: rgba(56, 189, 248, 0.24);
+}
+
+.best-badge--streak {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(234, 88, 12, 0.18));
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  color: #fde68a;
+}

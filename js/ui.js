@@ -27,6 +27,9 @@ window.BottleSort.UI = (function () {
   let viewingCompletedDaily = false;
   let toastTimer = null;
   let customCount = Config.CUSTOM_RANGE.DEFAULT;
+  const FLAME_ICON_SVG =
+    '<svg class="win-hint-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.7 3.2-1.2 5.2-2.6 6.8C7.8 10.6 7 12.2 7 14.3A5 5 0 0 0 12 19.5a5 5 0 0 0 5-5.2c0-2.5-1.3-4.7-2.6-6.2-.2 1.4-1 2.4-2 2.9.6-2.1.7-5-.4-9z"/></svg>';
+
   const HINT_BULB_SVG =
     '<svg class="win-hint-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6" fill="none"/><path d="M10 22h4" fill="none"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>';
 
@@ -99,15 +102,21 @@ window.BottleSort.UI = (function () {
     syncCrazyGamesGameplay();
   }
 
+  function isWinModalLocked() {
+    return $("modal-win").classList.contains("modal--open") && !viewingCompletedDaily;
+  }
+
   function closeModal(id) {
-    if (id === "modal-win" && Effects && Effects.cancelHintReward) {
-      Effects.cancelHintReward();
+    if (id === "modal-win") {
+      viewingCompletedDaily = false;
+      if (Effects && Effects.cancelHintReward) Effects.cancelHintReward();
     }
     $(id).classList.remove("modal--open");
     syncCrazyGamesGameplay();
   }
 
   function closeAllModals() {
+    viewingCompletedDaily = false;
     if (Effects && Effects.cancelHintReward) {
       Effects.cancelHintReward();
     }
@@ -248,11 +257,13 @@ window.BottleSort.UI = (function () {
     const isMiracle = moves === 0;
     const modalCard = $("modal-win").querySelector(".modal-card");
     modalCard.classList.toggle("modal-card--miracle", isMiracle);
+    modalCard.classList.add("modal-card--daily");
 
     $("win-stars").textContent = isMiracle ? "✦ 🍀 ✦" : "★".repeat(stars) + "☆".repeat(3 - stars);
-    $("win-title").textContent = isMiracle ? "Miracle Daily!" : "Daily Locked";
-    $("win-difficulty").textContent = `Daily Challenge · ${Daily.getFormattedDate()}`;
-    $("win-best-badge").textContent = `🔥 Daily Streak: ${stats.streak} day${stats.streak === 1 ? "" : "s"} · New puzzle tomorrow`;
+    $("win-title").textContent = isMiracle ? "Miracle Daily!" : "Daily Solved!";
+    $("win-difficulty").textContent = `Daily Challenge · ${Daily.getFormattedDate()} · ${Daily.getDailyCount()} Bottles`;
+    $("win-best-badge").innerHTML = `${FLAME_ICON_SVG}${stats.streak}-Day Streak · Next puzzle tomorrow`;
+    $("win-best-badge").classList.add("best-badge--streak");
     $("win-best-badge").classList.remove("hidden");
     $("win-moves").textContent = isMiracle ? "1st Try!" : moves;
     $("win-time").textContent = formatTime(seconds);
@@ -886,6 +897,7 @@ window.BottleSort.UI = (function () {
 
     crate.classList.add("mystery-crate--revealed");
     modalCard.classList.toggle("modal-card--miracle", isFirstTryWin);
+    modalCard.classList.toggle("modal-card--daily", Boolean(state.isDaily));
 
     if (state.isVault && Mascot) {
       Mascot.reactWin();
@@ -923,6 +935,7 @@ window.BottleSort.UI = (function () {
               : "Box Unlocked!";
       }
 
+      $("win-best-badge").classList.remove("best-badge--streak");
       if (state.mode === "campaign" && campaignOutcome) {
         $("win-difficulty").textContent = state.isVault
           ? `${state.campaignSpec.mascotName} Defeated · ${state.difficulty.count} Bottles`
@@ -938,8 +951,9 @@ window.BottleSort.UI = (function () {
         $("btn-win-home").textContent = "Home";
         $("btn-win-home").classList.remove("hidden");
       } else if (state.isDaily && dailyOutcome) {
-        $("win-difficulty").textContent = `Daily Challenge · ${state.dailyDate}`;
-        $("win-best-badge").textContent = `🔥 Daily Streak: ${dailyOutcome.streak} day${dailyOutcome.streak === 1 ? "" : "s"}`;
+        $("win-difficulty").textContent = `Daily Challenge · ${state.dailyDate} · ${state.difficulty.count} Bottles`;
+        $("win-best-badge").innerHTML = `${FLAME_ICON_SVG}${dailyOutcome.streak}-Day Streak · Come back tomorrow`;
+        $("win-best-badge").classList.add("best-badge--streak");
         $("win-best-badge").classList.remove("hidden");
         $("btn-play-again").textContent = "Play Campaign";
         $("btn-win-home").textContent = "Home";
@@ -1049,7 +1063,7 @@ window.BottleSort.UI = (function () {
         return;
       }
       if (hasOpenModal()) {
-        if (!$("modal-fail").classList.contains("modal--open")) closeAllModals();
+        if (!$("modal-fail").classList.contains("modal--open") && !isWinModalLocked()) closeAllModals();
         return;
       }
       if (selectedTrayId !== null || selectedSlotIndex !== null) {
@@ -1244,6 +1258,7 @@ window.BottleSort.UI = (function () {
       Haptics.tap();
       const state = Game.getState();
       if (!state) return;
+      if (state.mode === "campaign" && state.phase === "won") return;
       if (state.isDaily && Daily.getStats().completedToday) {
         showToast("Today's Daily Challenge is already completed!");
         return;
@@ -1315,7 +1330,7 @@ window.BottleSort.UI = (function () {
 
     document.querySelectorAll(".modal").forEach((m) => {
       m.addEventListener("click", (e) => {
-        if (e.target === m && m.id !== "modal-fail") closeModal(m.id);
+        if (e.target === m && m.id !== "modal-fail" && !(m.id === "modal-win" && isWinModalLocked())) closeModal(m.id);
       });
     });
 

@@ -271,6 +271,22 @@ body[data-theme="cardboard"] .modal-card--fail #btn-retry-vault:hover {
   background: linear-gradient(135deg, #ef4444, #dc2626);
 }
 
+body[data-theme="cardboard"] .modal-card--daily {
+  background: linear-gradient(170deg, #f0f9ff, #fffdf9 62%);
+  border-color: rgba(2, 132, 199, 0.42);
+  box-shadow: 0 18px 46px rgba(66, 44, 24, 0.18);
+}
+
+body[data-theme="cardboard"] .modal-card--daily .win-stat {
+  border-color: rgba(2, 132, 199, 0.2);
+}
+
+body[data-theme="cardboard"] .best-badge--streak {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: rgba(180, 83, 9, 0.4);
+  color: #92400e;
+}
+
 body[data-theme="cardboard"] .hud-value--danger {
   color: #dc2626;
 }
@@ -406,6 +422,22 @@ body[data-theme="neon"] .modal-card--fail #btn-retry-vault {
 
 body[data-theme="neon"] .modal-card--fail #btn-retry-vault:hover {
   background: linear-gradient(135deg, #fb7185, #f43f5e);
+}
+
+body[data-theme="neon"] .modal-card--daily {
+  background: linear-gradient(170deg, #101f3d, #0e1026 62%);
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), 0 0 28px rgba(56, 189, 248, 0.22);
+}
+
+body[data-theme="neon"] .modal-card--daily .win-stat {
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+body[data-theme="neon"] .best-badge--streak {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.22));
+  border-color: rgba(56, 189, 248, 0.52);
+  color: #e0f2fe;
 }
 
 /* Consistent Green Border + Fill for Hint-Locked & Winning Slots across ALL Themes */
