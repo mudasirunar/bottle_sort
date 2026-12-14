@@ -46,6 +46,17 @@ window.BottleSort.Game = (function () {
     }
   }
 
+  function pauseTimer() {
+    stopTimer();
+    saveNow();
+  }
+
+  function resumeTimer() {
+    if (state && state.phase === "swapping") {
+      startTimer();
+    }
+  }
+
   function saveNow() {
     if (state && state.phase !== "won") Session.save(state);
   }
@@ -382,6 +393,8 @@ window.BottleSort.Game = (function () {
     applyHint,
     getStars,
     getState,
-    stopTimer
+    stopTimer,
+    pauseTimer,
+    resumeTimer
   };
 })();

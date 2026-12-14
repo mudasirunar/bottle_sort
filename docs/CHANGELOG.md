@@ -1,13 +1,27 @@
 # Changelog
 
-All notable changes to **Bottle Sort** are documented here.
+All notable changes to **Bottle Sort** are documented here, aligned with Git release tags.
 
 - **Repository:** https://github.com/mudasirunar/bottle_sort
 - **Live URL:** https://mudasirunar.github.io/bottle_sort/
 
 ---
 
-## [0.3.1] — UI Polish, Crisp SVG Icons & Mobile Layout
+## [0.4.0] — 2026-12-15 *(In Progress on `feat/crazygames-launch` — tag `v0.4.0` after merging to `main`)*
+- Added `js/crazygames.js` — safe **CrazyGames SDK v3** adapter (`init`, `loadingStart`/`loadingStop`, `gameplayStart`/`gameplayStop`, `happytime`, live platform `muteAudio` listener, `systemInfo` device detection, and Full-Launch ad hooks disabled by default for Basic Launch).
+- Upgraded `js/sound.js` with external/platform mute synchronization, iOS `touchend`/`pointerdown` AudioContext resumption, and automatic background music pause/resume on `visibilitychange`.
+- Upgraded `js/haptics.js` to prefer CrazyGames SDK device detection so touchscreen laptops do not trigger mobile vibration settings.
+- Added `Game.pauseTimer()` / `Game.resumeTimer()` so the round timer automatically pauses whenever Settings or any modal opens (or when switching browser tabs) and resumes cleanly when returning to the board.
+- Added 1-click **Play Now** CTA on Home (remembers last played Classic difficulty via `Storage.getLastDifficulty()`), plus a compact **Levels** button in the secondary row, meeting CrazyGames' 1-click-to-gameplay guideline.
+- Added full desktop keyboard controls (`1`–`7` for slots, `A` Auto-Place, `H` Hint, `R` Restart, `Esc` cancel/close) with `focus-visible` outlines and iframe scroll-key prevention (`Space`/`ArrowUp`/`ArrowDown`).
+- Added compact landscape viewport breakpoints (`max-height: 640px`, `620px`, `500px`) so the game fits cleanly above the fold inside CrazyGames' 16:9 desktop iframes (`907×510`, `821×462`, `1077×606`, `800×450`).
+- Made **Share Result** portal-compliant (omits external GitHub Pages URL when running on CrazyGames, with reliable clipboard fallback).
+- Fixed a duplicate `<div class="topbar-right">` wrapper in `index.html`.
+- Fixed Cardboard theme 3D crate flip glitch on iOS Safari where mirrored front-face text (`HIDDEN ORDER` / `?`) bled through after winning, and harmonized revealed secret slot styling inside the Cardboard crate.
+- Added `scripts/build-crazygames.sh` to package and validate a clean CrazyGames upload ZIP in `dist/`.
+- Added `docs/AGENTS.md` and `docs/CRAZYGAMES_LISTING.md` and updated all project documentation.
+
+## [0.3.1] — 2026-12-04 (`tag: v0.3.1`)
 - Replaced top-bar sound button with a **Settings (`⚙️`)** icon button (ordered left-to-right: Hint → Reset → Settings) so players can switch themes and audio mid-round.
 - Upgraded Back (`<` iOS-style chevron), Reset, Settings, Hint lightbulb (with mobile notification-style count badge), and all 3 Theme Picker icons (Wood, Cardboard, Neon) to custom inline SVGs.
 - Pinned top bars (header + subtitle on Difficulty; top bar + Moves/Correct/Time bento HUD + hint line on Game) to the top of the viewport while centering the play board below.
@@ -17,44 +31,46 @@ All notable changes to **Bottle Sort** are documented here.
 - Cleaned up Daily Locked and Daily Win modals by hiding the redundant "Change Difficulty" button; aligned Classic "Change Difficulty" to route to `#/levels`.
 - Updated Neon active theme chip to a two-tone cyan border with cyan-to-violet gradient glow.
 
-## [0.3.0] — Hash URL Routing & Full Auto-Save / Resume
+## [0.3.0] — 2026-12-04 (`tag: v0.3.0`)
 - Added `js/router.js` with clean hash routes (`#/`, `#/levels`, `#/play/easy`, `#/play/medium`, `#/play/hard`, `#/play/extreme`, `#/daily`) supporting browser Back/Forward and zero-404 refreshes on GitHub Pages.
 - Added `js/session.js` to continuously auto-save and restore in-progress Classic and Daily games separately (board slots, tray, locked hints, remaining hints, moves, timer, correct count, and full Move History).
 - Added **▶ Resume** button on Home and equal-height top-right **▶ Resume** corner pills on Difficulty cards.
 - Smart save guard: boards are not saved until at least 1 bottle is placed manually or via Auto-Place.
 
-## [0.2.2] — Smart Cross-Device Haptics Module
-- Extracted all vibration logic into dedicated `js/haptics.js` (keeping `js/sound.js` purely audio).
-- Implemented distinct haptic patterns for tap, pickup, place, auto-place, swap, hint, locked-slot tap, warmer/colder feedback, win, and Miracle 1st-Try win.
-- Auto-detects `navigator.vibrate` + touch device (`pointer: coarse` / touch points) so Vibration appears only on supported touch devices (e.g., Android) and stays cleanly hidden on Desktop and iOS (where Apple WebKit blocks the Web Vibration API).
+## [0.2.2] — 2026-12-04 (`tag: v0.2.2`)
+- Refined `js/haptics.js` with smarter cross-device touch + `navigator.vibrate` detection (`pointer: coarse` / touch points) so Vibration appears only on supported touch devices (e.g., Android) and stays cleanly hidden on Desktop Chrome and iOS WebKit.
 
-## [0.2.0] — Full-Game Themes (Wood, Cardboard, Neon)
+## [0.2.1] — 2026-12-04 (`tag: v0.2.1`)
+- Extracted all vibration logic out of `js/sound.js` into a dedicated `js/haptics.js` module with distinct haptic patterns for tap, pickup, place, auto-place, swap, hint, locked-slot tap, warmer/colder feedback, win, and Miracle 1st-Try win.
+- Hid the Vibration setting on desktop browsers.
+
+## [0.2.0] — 2026-12-04 (`tag: v0.2.0`)
 - Added `css/themes.css` and a live Theme Picker inside Settings persisted to `localStorage`.
 - Built 3 complete full-game atmospheres: **Wood Tabletop** (dark walnut & amber), **Cardboard Studio** (bright viral-reel light theme), and **Neon Arcade** (midnight cyberpunk cyan/violet).
 - Added `?v=X.Y.Z` cache-busting query strings to CSS/JS links in `index.html`.
 
-## [0.1.5] — Flying Auto-Place Button (Capped at ≤ 25% Matches)
+## [0.1.5] — 2026-12-04 (`tag: v0.1.5`)
 - Added **⚡ Auto-Place** inside the Phase 1 bottle tray to fill remaining empty slots without altering any bottles already placed manually.
 - Enforced a fairness cap (`Math.floor(count * 0.25)` → randomly 0 or 1 correct) so Auto-Place never leaks "all wrong" info and cannot be exploited for lucky starts.
 - Built simultaneous staggered flying animation (`Effects.animateAutoPlace`) with cascading glass-clink audio.
 
-## [0.1.4] — Hint / Lock-In Power-Up
+## [0.1.4] — 2026-12-04 (`tag: v0.1.4`)
 - Added **💡 Hint** power-up (1 hint on Easy/Medium, 2 on Hard/Extreme/Daily) that swaps 1 wrong bottle into its exact correct slot and locks it (`🔒`) for a `+2 moves` penalty.
 - Protected locked slots from accidental swaps.
 
-## [0.1.3] — Daily Challenge Mode
+## [0.1.3] — 2026-12-04 (`tag: v0.1.3`)
 - Added `js/daily.js` using a deterministic date-seeded PRNG (Mulberry32) so every player worldwide gets the exact same 6-bottle puzzle each calendar day with zero backend.
 - Added Daily Streak (`🔥`) tracking, post-completion daily lock (opens saved scorecard + share button), and Wordle-style shareable text with live game URL.
 
-## [0.1.2] — Responsive Move History Strip
+## [0.1.2] — 2026-12-04 (`tag: v0.1.2`)
 - Added `css/history.css` and `js/history.js` displaying miniature bottle thumbnails, swapped-slot highlights, correct count, and warmer/colder delta for every move.
 - Implemented 3 responsive layouts: stacked below board on Mobile (`< 900px`), shared side-by-side grid on Tablet (`900px–1279px`), and dead-center board with floating right-gutter panel on Desktop (`1280px+`).
 
-## [0.1.1] — Timer Timing & Miracle 1st-Try Wins
+## [0.1.1] — 2026-12-04 *(untagged commit `e47e4c0`)*
 - Delayed timer start until all bottles are placed on the board (Phase 1 placement is untimed).
 - Added separate tracking (`bottle_sort_lucky_wins_v1`) for 0-swap **Miracle 1st-Try** wins so normal Best Moves records remain beatable.
 - Added golden multi-burst fireworks (`Effects.launchMiracleCelebration`), grand harp arpeggio (`Sound.playMiracleWin`), and Miracle aura styling.
 
-## [0.1.0] — Initial Release
+## [0.1.0] — 2026-12-04 (`tag: v0.1.0`)
 - Created modular vanilla HTML/CSS/JS architecture deployed on GitHub Pages.
 - Built 7 custom 2.5D SVG bottles, 4 difficulty levels (Easy 4, Medium 5, Hard 6, Extreme 7), two-stage tap-to-place & auto-check swap loop, 3D flipping mystery crate reveal, confetti celebration, procedural Web Audio API SFX & music, and `localStorage` high scores.

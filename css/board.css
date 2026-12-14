@@ -294,6 +294,7 @@
 .crate-face {
   position: absolute;
   inset: 0;
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   border-radius: var(--radius-md);
   padding: 12px 8px;
@@ -308,6 +309,11 @@
 }
 
 .crate-front {
+  transform: rotateX(0deg) translateZ(1px);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  visibility: visible;
+  transition: visibility 0s linear 0.42s;
   background:
     repeating-linear-gradient(
       90deg,
@@ -361,8 +367,15 @@
   margin-top: 2px;
 }
 
+.mystery-crate--revealed .crate-front {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .crate-back {
-  transform: rotateX(180deg);
+  transform: rotateX(180deg) translateZ(1px);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   background: linear-gradient(180deg, #4b2d14, #2e1a0b);
   border: 3px solid var(--crate-light);
   justify-content: flex-start;
@@ -466,4 +479,159 @@
   .bottle-item { height: 74px; }
   .mystery-crate { height: 136px; }
   .slots-row--secret .slot { height: 82px; }
+}
+
+/* Compact Desktop / Mobile Landscape Iframe Scaling (CrazyGames 907x510, 821x462, 800x450) */
+@media (max-height: 640px) {
+  #screen-game.screen--active {
+    min-height: calc(100dvh - 16px);
+  }
+
+  #screen-game .board-arena {
+    padding-top: 6px;
+    gap: 8px;
+  }
+
+  #screen-game::after {
+    padding-bottom: 6px;
+  }
+
+  .game-topbar {
+    margin-bottom: 6px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .hud-bar {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .hud-stat,
+  .hud-correct {
+    padding: 6px 6px;
+    border-radius: 12px;
+  }
+
+  .hud-value {
+    font-size: 1.05rem;
+  }
+
+  .hud-correct-value {
+    font-size: 1.25rem;
+  }
+
+  .stage-hint {
+    font-size: 0.78rem;
+    margin-bottom: 6px;
+    min-height: 16px;
+  }
+
+  .slots-wrapper {
+    padding: 8px 8px 10px;
+  }
+
+  .row-caption {
+    font-size: 0.68rem;
+    margin-bottom: 5px;
+  }
+
+  .slot {
+    height: 80px;
+  }
+
+  .bottle-item {
+    height: 66px;
+  }
+
+  .bottle-svg {
+    max-height: 64px;
+  }
+
+  .mystery-crate {
+    height: 112px;
+  }
+
+  .crate-badge {
+    width: 34px;
+    height: 34px;
+    font-size: 1.2rem;
+    margin-bottom: 4px;
+  }
+
+  .crate-label {
+    font-size: 0.82rem;
+  }
+
+  .crate-sublabel {
+    font-size: 0.68rem;
+  }
+
+  .slots-row--secret .slot {
+    height: 70px;
+  }
+
+  .tray-wrap {
+    margin-top: 8px;
+    padding: 8px 8px;
+  }
+
+  .tray-header {
+    margin-bottom: 6px;
+  }
+
+  .tray-slot {
+    width: 50px;
+    height: 70px;
+  }
+}
+
+@media (max-height: 500px) {
+  .hud-label {
+    font-size: 0.62rem;
+  }
+
+  .hud-delta {
+    font-size: 0.66rem;
+  }
+
+  .stage-hint {
+    display: none;
+  }
+
+  .slot {
+    height: 68px;
+  }
+
+  .bottle-item {
+    height: 56px;
+  }
+
+  .bottle-svg {
+    max-height: 54px;
+  }
+
+  .mystery-crate {
+    height: 92px;
+  }
+
+  .crate-badge {
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
+    margin-bottom: 2px;
+  }
+
+  .slots-row--secret .slot {
+    height: 58px;
+  }
+
+  .tray-slot {
+    width: 44px;
+    height: 60px;
+  }
 }

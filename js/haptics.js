@@ -8,6 +8,14 @@ window.BottleSort.Haptics = (function () {
   }
 
   function isTouchDevice() {
+    // Prefer CrazyGames SDK device detection when available so touchscreen laptops
+    // are accurately treated as desktop rather than mobile.
+    const cg = window.BottleSort.CrazyGames;
+    const cgDevice = cg && typeof cg.getDeviceType === "function" ? cg.getDeviceType() : null;
+    if (cgDevice) {
+      return cgDevice === "mobile" || cgDevice === "tablet";
+    }
+
     try {
       return (
         window.matchMedia("(pointer: coarse)").matches ||

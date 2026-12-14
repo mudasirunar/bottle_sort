@@ -10,13 +10,16 @@
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 
+  <!-- CrazyGames SDK v3 (gracefully no-ops outside CrazyGames / offline) -->
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+
   <!-- Modular Styles -->
-  <link rel="stylesheet" href="./css/base.css?v=0.3.1" />
-  <link rel="stylesheet" href="./css/screens.css?v=0.3.1" />
-  <link rel="stylesheet" href="./css/board.css?v=0.3.1" />
-  <link rel="stylesheet" href="./css/animations.css?v=0.3.1" />
-  <link rel="stylesheet" href="./css/history.css?v=0.3.1" />
-  <link rel="stylesheet" href="./css/themes.css?v=0.3.1" />
+  <link rel="stylesheet" href="./css/base.css?v=0.4.0" />
+  <link rel="stylesheet" href="./css/screens.css?v=0.4.0" />
+  <link rel="stylesheet" href="./css/board.css?v=0.4.0" />
+  <link rel="stylesheet" href="./css/animations.css?v=0.4.0" />
+  <link rel="stylesheet" href="./css/history.css?v=0.4.0" />
+  <link rel="stylesheet" href="./css/themes.css?v=0.4.0" />
 </head>
 <body data-theme="wood">
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -25,7 +28,7 @@
     <!-- ==================== HOME SCREEN ==================== -->
     <section id="screen-home" class="screen screen--active" aria-label="Home">
       <div class="home-card">
-        <div class="brand-badge">v0.3.1</div>
+        <div class="brand-badge">v0.4.0</div>
         <h1 class="game-title">Bottle Sort</h1>
         <p class="game-subtitle">Crack the hidden order inside the mystery box.</p>
 
@@ -40,7 +43,7 @@
             <span id="resume-btn-pill" class="daily-streak-pill">00:00</span>
           </button>
 
-          <button id="btn-play" class="btn btn--primary btn--lg">Play Classic</button>
+          <button id="btn-play" class="btn btn--primary btn--lg" type="button">Play Now</button>
 
           <button id="btn-daily" class="btn btn--daily" type="button">
             <span class="daily-btn-left">
@@ -50,9 +53,10 @@
             <span id="daily-streak-pill" class="daily-streak-pill">🔥 0</span>
           </button>
 
-          <div class="home-actions-row">
-            <button id="btn-how-to" class="btn btn--secondary">How to Play</button>
-            <button id="btn-settings" class="btn btn--secondary">Settings</button>
+          <div class="home-actions-row home-actions-row--three">
+            <button id="btn-levels" class="btn btn--secondary btn--sm" type="button">Levels</button>
+            <button id="btn-how-to" class="btn btn--secondary btn--sm" type="button">How to Play</button>
+            <button id="btn-settings" class="btn btn--secondary btn--sm" type="button">Settings</button>
           </div>
         </div>
       </div>
@@ -61,10 +65,10 @@
     <!-- ==================== DIFFICULTY SCREEN ==================== -->
     <section id="screen-difficulty" class="screen" aria-label="Choose Difficulty">
       <div class="screen-header">
-        <button id="btn-diff-back" class="icon-btn" aria-label="Back to Home">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6" />
-            </svg>
+        <button id="btn-diff-back" class="icon-btn" type="button" aria-label="Back to Home">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
         </button>
         <h2>Select Difficulty</h2>
         <span class="header-spacer"></span>
@@ -77,15 +81,14 @@
     <!-- ==================== GAME SCREEN ==================== -->
     <section id="screen-game" class="screen" aria-label="Game Board">
       <header class="game-topbar">
-        <button id="btn-game-home" class="icon-btn" aria-label="Back to Menu">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6" />
-            </svg>
+        <button id="btn-game-home" class="icon-btn" type="button" aria-label="Back to Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
         </button>
         <div id="hud-difficulty" class="difficulty-pill">Medium · 5</div>
         <div class="topbar-right">
-        <div class="topbar-right">
-          <button id="btn-hint" class="icon-btn hint-btn" type="button" aria-label="Use Hint (+2 moves)" title="Lock 1 correct bottle (+2 moves)" disabled>
+          <button id="btn-hint" class="icon-btn hint-btn" type="button" aria-label="Use Hint (+2 moves)" title="Lock 1 correct bottle (+2 moves) [H]" disabled>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 18h6" />
               <path d="M10 22h4" />
@@ -93,13 +96,13 @@
             </svg>
             <span id="hint-count" class="hint-badge">1</span>
           </button>
-          <button id="btn-game-restart" class="icon-btn" aria-label="Restart Round" title="Restart">
+          <button id="btn-game-restart" class="icon-btn" type="button" aria-label="Restart Round" title="Restart [R]">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
               <path d="M3 3v5h5" />
             </svg>
           </button>
-          <button id="btn-game-settings" class="icon-btn" aria-label="Settings" title="Settings">
+          <button id="btn-game-settings" class="icon-btn" type="button" aria-label="Settings" title="Settings">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
@@ -108,7 +111,7 @@
         </div>
       </header>
 
-      <!-- Stats & Cameraman Feedback -->
+      <!-- Stats & Feedback -->
       <div class="hud-bar">
         <div class="hud-stat">
           <span class="hud-label">Moves</span>
@@ -157,7 +160,7 @@
       <section id="bottle-tray-wrap" class="tray-wrap" aria-label="Available Bottles">
         <div class="tray-header">
           <span class="row-caption">Tap a Bottle to Pick Up</span>
-          <button id="btn-auto-place" class="auto-place-btn" type="button">⚡ Auto-Place</button>
+          <button id="btn-auto-place" class="auto-place-btn" type="button" title="Auto-Place remaining bottles [A]">⚡ Auto-Place</button>
         </div>
         <div id="bottle-tray" class="bottle-tray"></div>
       </section>
@@ -181,7 +184,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="settings-title">Settings</h3>
-        <button id="btn-close-settings" class="icon-btn icon-btn--sm" aria-label="Close">✕</button>
+        <button id="btn-close-settings" class="icon-btn icon-btn--sm" type="button" aria-label="Close">✕</button>
       </div>
 
       <div class="setting-list">
@@ -253,7 +256,7 @@
       </div>
 
       <div class="modal-footer">
-        <button id="btn-reset-scores" class="btn btn--danger btn--sm">Reset Best Scores</button>
+        <button id="btn-reset-scores" class="btn btn--danger btn--sm" type="button">Reset Best Scores</button>
       </div>
     </div>
   </div>
@@ -263,14 +266,14 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="howto-title">How to Play</h3>
-        <button id="btn-close-howto" class="icon-btn icon-btn--sm" aria-label="Close">✕</button>
+        <button id="btn-close-howto" class="icon-btn icon-btn--sm" type="button" aria-label="Close">✕</button>
       </div>
 
       <ol class="howto-steps">
-        <li><strong>Place your bottles:</strong> Tap bottles into slots manually, or press <strong>⚡ Auto-Place</strong> to jump straight in.</li>
+        <li><strong>Place your bottles:</strong> Click or tap bottles into slots manually, or press <strong>⚡ Auto-Place</strong> to jump straight in.</li>
         <li><strong>Read the clue:</strong> Once all slots are filled, the timer starts and you see how many bottles are in the exact right position.</li>
         <li><strong>Swap &amp; deduce:</strong> Tap any two bottles to swap them. Use <strong>💡 Hint</strong> to lock 1 correct bottle in place (+2 moves).</li>
-        <li><strong>Auto-Save:</strong> Leave or refresh anytime—your board, moves, history, and timer stay saved automatically!</li>
+        <li><strong>Desktop shortcuts:</strong> Press <strong>1–7</strong> to select/swap slots, <strong>A</strong> for Auto-Place, <strong>H</strong> for Hint, <strong>R</strong> to Restart, and <strong>Esc</strong> to cancel.</li>
       </ol>
     </div>
   </div>
@@ -295,9 +298,9 @@
       </div>
 
       <div class="win-actions">
-        <button id="btn-play-again" class="btn btn--primary">Play Again</button>
-        <button id="btn-share-result" class="btn btn--secondary">Share Result</button>
-        <button id="btn-win-home" class="btn btn--ghost">Change Difficulty</button>
+        <button id="btn-play-again" class="btn btn--primary" type="button">Play Again</button>
+        <button id="btn-share-result" class="btn btn--secondary" type="button">Share Result</button>
+        <button id="btn-win-home" class="btn btn--ghost" type="button">Change Difficulty</button>
       </div>
     </div>
   </div>
@@ -305,17 +308,18 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Modular Scripts (in dependency order) -->
-  <script src="./js/config.js?v=0.3.1" defer></script>
-  <script src="./js/storage.js?v=0.3.1" defer></script>
-  <script src="./js/haptics.js?v=0.3.1" defer></script>
-  <script src="./js/bottles.js?v=0.3.1" defer></script>
-  <script src="./js/sound.js?v=0.3.1" defer></script>
-  <script src="./js/daily.js?v=0.3.1" defer></script>
-  <script src="./js/session.js?v=0.3.1" defer></script>
-  <script src="./js/router.js?v=0.3.1" defer></script>
-  <script src="./js/game.js?v=0.3.1" defer></script>
-  <script src="./js/effects.js?v=0.3.1" defer></script>
-  <script src="./js/history.js?v=0.3.1" defer></script>
-  <script src="./js/ui.js?v=0.3.1" defer></script>
+  <script src="./js/config.js?v=0.4.0" defer></script>
+  <script src="./js/crazygames.js?v=0.4.0" defer></script>
+  <script src="./js/storage.js?v=0.4.0" defer></script>
+  <script src="./js/haptics.js?v=0.4.0" defer></script>
+  <script src="./js/bottles.js?v=0.4.0" defer></script>
+  <script src="./js/sound.js?v=0.4.0" defer></script>
+  <script src="./js/daily.js?v=0.4.0" defer></script>
+  <script src="./js/session.js?v=0.4.0" defer></script>
+  <script src="./js/router.js?v=0.4.0" defer></script>
+  <script src="./js/game.js?v=0.4.0" defer></script>
+  <script src="./js/effects.js?v=0.4.0" defer></script>
+  <script src="./js/history.js?v=0.4.0" defer></script>
+  <script src="./js/ui.js?v=0.4.0" defer></script>
 </body>
 </html>

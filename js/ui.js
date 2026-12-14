@@ -1,8 +1,20 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.UI = (function () {
-  const { Config, Storage, Haptics, Bottles, Sound, Daily, Session, Router, Game, Effects, History } =
-    window.BottleSort;
+  const {
+    Config,
+    CrazyGames,
+    Storage,
+    Haptics,
+    Bottles,
+    Sound,
+    Daily,
+    Session,
+    Router,
+    Game,
+    Effects,
+    History
+  } = window.BottleSort;
 
   const $ = (id) => document.getElementById(id);
 
@@ -39,8 +51,46 @@ window.BottleSort.UI = (function () {
     $(screenId).classList.add("screen--active");
   }
 
-  function openModal(id) { $(id).classList.add("modal--open"); }
-  function closeModal(id) { $(id).classList.remove("modal--open"); }
+  function isGameScreenActive() {
+    return $("screen-game").classList.contains("screen--active");
+  }
+
+  function hasOpenModal() {
+    return Boolean(document.querySelector(".modal.modal--open"));
+  }
+
+  function syncCrazyGamesGameplay() {
+    const state = Game.getState();
+    const activelyPlaying =
+      isGameScreenActive() &&
+      !hasOpenModal() &&
+      !document.hidden &&
+      state &&
+      state.phase !== "won";
+
+    if (activelyPlaying) {
+      Game.resumeTimer();
+      if (CrazyGames) CrazyGames.gameplayStart();
+    } else {
+      Game.pauseTimer();
+      if (CrazyGames) CrazyGames.gameplayStop();
+    }
+  }
+
+  function openModal(id) {
+    $(id).classList.add("modal--open");
+    syncCrazyGamesGameplay();
+  }
+
+  function closeModal(id) {
+    $(id).classList.remove("modal--open");
+    syncCrazyGamesGameplay();
+  }
+
+  function closeAllModals() {
+    document.querySelectorAll(".modal.modal--open").forEach((m) => m.classList.remove("modal--open"));
+    syncCrazyGamesGameplay();
+  }
 
   function renderHomeShowcase() {
     $("home-bottle-showcase").innerHTML = Bottles.getSubset(5).map((b) => b.svg).join("");
@@ -50,6 +100,8 @@ window.BottleSort.UI = (function () {
     // Classic Resume button
     const savedClassic = Session.load(false);
     const resumeBtn = $("btn-resume");
+    const playBtn = $("btn-play");
+
     if (savedClassic && Config.DIFFICULTIES[savedClassic.difficultyKey]) {
       const diff = Config.DIFFICULTIES[savedClassic.difficultyKey];
       resumeBtn.classList.remove("hidden");
@@ -59,8 +111,11 @@ window.BottleSort.UI = (function () {
           ? `Placing bottles · ${savedClassic.tray.length} left`
           : `${savedClassic.moves} moves · ${savedClassic.correctCount}/${diff.count} correct`;
       $("resume-btn-pill").textContent = formatTime(savedClassic.seconds || 0);
+      playBtn.textContent = "New Classic Round";
     } else {
       resumeBtn.classList.add("hidden");
+      const lastDiff = Config.DIFFICULTIES[Storage.getLastDifficulty()] || Config.DIFFICULTIES.medium;
+      playBtn.textContent = `Play Now · ${lastDiff.label} (${lastDiff.count})`;
     }
 
     // Daily Challenge button
@@ -121,6 +176,7 @@ window.BottleSort.UI = (function () {
       const hasSaved = savedClassic && savedClassic.difficultyKey === diff.key;
 
       const card = document.createElement("button");
+      card.type = "button";
       card.className = `diff-card ${hasSaved ? "diff-card--active" : ""}`;
       card.innerHTML = `
         <span class="diff-card__tag">${diff.tag}</span>
@@ -151,6 +207,10 @@ window.BottleSort.UI = (function () {
     selectedSlotIndex = null;
     isAnimating = false;
     viewingCompletedDaily = false;
+
+    if (!isDaily && Config.DIFFICULTIES[difficultyKey]) {
+      Storage.saveLastDifficulty(difficultyKey);
+    }
 
     const onTick = (sec) => {
       $("hud-timer").textContent = formatTime(sec);
@@ -187,6 +247,7 @@ window.BottleSort.UI = (function () {
     renderSecretSlots(state);
     renderBoard(state);
     setActiveScreen("screen-game");
+    syncCrazyGamesGameplay();
   }
 
   function handleRoute(route) {
@@ -202,12 +263,14 @@ window.BottleSort.UI = (function () {
     if (route.screen === "home") {
       renderHomeStatus();
       setActiveScreen("screen-home");
+      syncCrazyGamesGameplay();
       return;
     }
 
     if (route.screen === "difficulty") {
       renderDifficultyGrid();
       setActiveScreen("screen-difficulty");
+      syncCrazyGamesGameplay();
       return;
     }
 
@@ -499,6 +562,11 @@ window.BottleSort.UI = (function () {
     const crate = $("mystery-crate");
     const modalCard = $("modal-win").querySelector(".modal-card");
 
+    if (CrazyGames) {
+      CrazyGames.gameplayStop();
+      CrazyGames.happytime();
+    }
+
     crate.classList.add("mystery-crate--revealed");
     modalCard.classList.toggle("modal-card--miracle", isFirstTryWin);
 
@@ -547,6 +615,33 @@ window.BottleSort.UI = (function () {
     }, isFirstTryWin ? 1550 : 1250);
   }
 
+  function copyShareText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard
+        .writeText(text)
+        .then(() => showToast("Result copied to clipboard!"))
+        .catch(() => fallbackCopyText(text));
+    } else {
+      fallbackCopyText(text);
+    }
+  }
+
+  function fallbackCopyText(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Result copied to clipboard!");
+    } catch {
+      showToast("Ready to share!");
+    }
+  }
+
   function syncSettingsUI() {
     const s = Storage.getSettings();
     $("toggle-sfx").checked = s.sfx;
@@ -554,6 +649,66 @@ window.BottleSort.UI = (function () {
     $("toggle-haptics").checked = s.haptics;
     $("setting-haptics-row").classList.toggle("hidden", !Haptics.shouldShowSetting());
     applyTheme(s.theme);
+  }
+
+  function handleKeyDown(e) {
+    // Prevent Space / Arrow keys from scrolling embedded portal iframes
+    if (["Space", "ArrowUp", "ArrowDown"].includes(e.code)) {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+      }
+    }
+
+    if (e.key === "Escape") {
+      if (hasOpenModal()) {
+        closeAllModals();
+        return;
+      }
+      if (selectedTrayId !== null || selectedSlotIndex !== null) {
+        selectedTrayId = null;
+        selectedSlotIndex = null;
+        const state = Game.getState();
+        if (state) renderBoard(state);
+      }
+      return;
+    }
+
+    if (!isGameScreenActive() || hasOpenModal() || isAnimating) return;
+
+    const state = Game.getState();
+    if (!state || state.phase === "won") return;
+
+    const key = e.key.toLowerCase();
+
+    if (key === "a" && state.phase === "placing") {
+      handleAutoPlace();
+      return;
+    }
+
+    if (key === "h" && state.phase === "swapping") {
+      handleHint();
+      return;
+    }
+
+    if (key === "r") {
+      $("btn-game-restart").click();
+      return;
+    }
+
+    const num = Number(e.key);
+    if (Number.isInteger(num) && num >= 1 && num <= state.difficulty.count) {
+      const slotIdx = num - 1;
+      if (state.phase === "placing") {
+        // Auto-select first remaining bottle in tray if none selected yet
+        if (!selectedTrayId && state.tray.length > 0) {
+          selectedTrayId = state.tray[0];
+        }
+        handleSlotTap(slotIdx);
+      } else {
+        handleSlotTap(slotIdx);
+      }
+    }
   }
 
   function bindEvents() {
@@ -565,7 +720,20 @@ window.BottleSort.UI = (function () {
       if (saved) Router.navigate({ screen: "game", difficulty: saved.difficultyKey, isDaily: false });
     });
 
+    // 1-click into gameplay (satisfies CrazyGames 1-click Full Launch rule)
     $("btn-play").addEventListener("click", () => {
+      Sound.playClick();
+      Haptics.tap();
+      Sound.syncMusic();
+      const savedClassic = Session.load(false);
+      const targetDiff = Storage.getLastDifficulty();
+      if (savedClassic) {
+        Session.clear(false);
+      }
+      Router.navigate({ screen: "game", difficulty: targetDiff, isDaily: false });
+    });
+
+    $("btn-levels").addEventListener("click", () => {
       Sound.playClick();
       Haptics.tap();
       Router.navigate({ screen: "difficulty" });
@@ -636,10 +804,10 @@ window.BottleSort.UI = (function () {
     });
 
     $("btn-game-settings").addEventListener("click", () => {
-        Sound.playClick();
-        Haptics.tap();
-        syncSettingsUI();
-        openModal("modal-settings");
+      Sound.playClick();
+      Haptics.tap();
+      syncSettingsUI();
+      openModal("modal-settings");
     });
 
     $("btn-reset-scores").addEventListener("click", () => {
@@ -676,26 +844,37 @@ window.BottleSort.UI = (function () {
       Haptics.tap();
       closeModal("modal-win");
       const state = Game.getState();
-      if (viewingCompletedDaily || (state && state.isDaily)) {
-        viewingCompletedDaily = false;
-        Router.navigate({ screen: "difficulty" });
-      } else if (state) {
-        Session.clear(false);
-        mountGame(state.difficulty.key, false, true);
+      const proceed = () => {
+        if (viewingCompletedDaily || (state && state.isDaily)) {
+          viewingCompletedDaily = false;
+          Router.navigate({ screen: "difficulty" });
+        } else if (state) {
+          Session.clear(false);
+          mountGame(state.difficulty.key, false, true);
+        }
+      };
+
+      if (CrazyGames) {
+        CrazyGames.requestMidgameAd(proceed);
+      } else {
+        proceed();
       }
     });
 
     $("btn-win-home").addEventListener("click", () => {
-        Sound.playClick();
-        Haptics.tap();
-        viewingCompletedDaily = false;
-        closeModal("modal-win");
-        Router.navigate({ screen: "difficulty" });
+      Sound.playClick();
+      Haptics.tap();
+      viewingCompletedDaily = false;
+      closeModal("modal-win");
+      Router.navigate({ screen: "difficulty" });
     });
 
     $("btn-share-result").addEventListener("click", () => {
       Haptics.tap();
-      const url = "https://mudasirunar.github.io/bottle_sort/";
+      // CrazyGames policy: never include external playable-web URLs when running on CrazyGames
+      const onPortal = CrazyGames && CrazyGames.isOnPortal();
+      const urlSuffix = onPortal ? "" : "\nhttps://mudasirunar.github.io/bottle_sort/";
+      const dailyUrlSuffix = onPortal ? "" : "\nhttps://mudasirunar.github.io/bottle_sort/#/daily";
       let text;
 
       if (viewingCompletedDaily) {
@@ -703,8 +882,8 @@ window.BottleSort.UI = (function () {
         const r = stats.todayResult;
         const stars = "★".repeat(r.stars) + "☆".repeat(3 - r.stars);
         text = r.moves === 0
-          ? `🍀 MIRACLE 1ST TRY on Bottle Sort Daily (${Daily.getFormattedDate()})!\n🔥 Streak: ${stats.streak} day${stats.streak === 1 ? "" : "s"}\n${url}#/daily`
-          : `🍾 Bottle Sort Daily (${Daily.getFormattedDate()})\nSolved in ${r.moves} moves (${formatTime(r.seconds)}) · ${stars}\n🔥 Streak: ${stats.streak} day${stats.streak === 1 ? "" : "s"}\n${url}#/daily`;
+          ? `🍀 MIRACLE 1ST TRY on Bottle Sort Daily (${Daily.getFormattedDate()})!\n🔥 Streak: ${stats.streak} day${stats.streak === 1 ? "" : "s"}${dailyUrlSuffix}`
+          : `🍾 Bottle Sort Daily (${Daily.getFormattedDate()})\nSolved in ${r.moves} moves (${formatTime(r.seconds)}) · ${stars}\n🔥 Streak: ${stats.streak} day${stats.streak === 1 ? "" : "s"}${dailyUrlSuffix}`;
       } else {
         const state = Game.getState();
         if (!state) return;
@@ -712,32 +891,34 @@ window.BottleSort.UI = (function () {
         if (state.isDaily) {
           const { streak } = Daily.getStats();
           text = state.isFirstTryWin
-            ? `🍀 MIRACLE 1ST TRY on Bottle Sort Daily (${state.dailyDate})!\n🔥 Streak: ${streak} day${streak === 1 ? "" : "s"}\n${url}#/daily`
-            : `🍾 Bottle Sort Daily (${state.dailyDate})\nSolved in ${state.moves} moves (${formatTime(state.seconds)}) · ${stars}\n🔥 Streak: ${streak} day${streak === 1 ? "" : "s"}\n${url}#/daily`;
+            ? `🍀 MIRACLE 1ST TRY on Bottle Sort Daily (${state.dailyDate})!\n🔥 Streak: ${streak} day${streak === 1 ? "" : "s"}${dailyUrlSuffix}`
+            : `🍾 Bottle Sort Daily (${state.dailyDate})\nSolved in ${state.moves} moves (${formatTime(state.seconds)}) · ${stars}\n🔥 Streak: ${streak} day${streak === 1 ? "" : "s"}${dailyUrlSuffix}`;
         } else if (state.isFirstTryWin) {
-          text = `🍀 MIRACLE 1ST TRY in Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)! Zero swaps!\n${url}`;
+          text = `🍀 MIRACLE 1ST TRY in Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)! Zero swaps!${urlSuffix}`;
         } else {
-          text = `🍾 Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)\nSolved in ${state.moves} moves (${formatTime(state.seconds)}) · ${stars}\n${url}`;
+          text = `🍾 Bottle Sort (${state.difficulty.label} - ${state.difficulty.count} bottles)\nSolved in ${state.moves} moves (${formatTime(state.seconds)}) · ${stars}${urlSuffix}`;
         }
       }
 
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => showToast("Result copied to clipboard!"));
-      } else {
-        showToast(text);
-      }
+      copyShareText(text);
     });
 
     document.querySelectorAll(".modal").forEach((m) => {
       m.addEventListener("click", (e) => {
-        if (e.target === m) m.classList.remove("modal--open");
+        if (e.target === m) closeModal(m.id);
       });
     });
 
+    document.addEventListener("keydown", handleKeyDown);
+
     // Save exact timer & board if user switches apps or closes tab
-    window.addEventListener("pagehide", () => Game.saveNow());
+    window.addEventListener("pagehide", () => {
+      Game.saveNow();
+      if (CrazyGames) CrazyGames.gameplayStop();
+    });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) Game.saveNow();
+      syncCrazyGamesGameplay();
     });
   }
 
@@ -747,6 +928,15 @@ window.BottleSort.UI = (function () {
     History.init();
     bindEvents();
     Router.init(handleRoute);
+
+    if (CrazyGames) {
+      CrazyGames.init({
+        onMuteChange: (muted) => Sound.setExternalMute(muted)
+      }).then(() => {
+        syncSettingsUI();
+        syncCrazyGamesGameplay();
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);

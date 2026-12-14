@@ -1,10 +1,16 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.Config = {
-  VERSION: "0.3.1",
+  VERSION: "0.4.0",
   STORAGE_KEYS: {
     SETTINGS: "bottle_sort_settings_v1",
-    SCORES: "bottle_sort_scores_v1"
+    SCORES: "bottle_sort_scores_v1",
+    LAST_DIFFICULTY: "bottle_sort_last_diff_v1"
+  },
+  CRAZYGAMES: {
+    // Keep false during Basic Launch (ads are disabled by CrazyGames in Basic Launch).
+    // Flip to true after being invited to Full Launch.
+    ENABLE_ADS: false
   },
   DEFAULT_SETTINGS: {
     sfx: true,
