@@ -3,7 +3,7 @@
 ## 1. Product Overview
 **Bottle Sort** is a lightweight, responsive HTML5 puzzle game inspired by the viral "hidden box bottle-sorting" social media reels. A secret row of distinct bottles is hidden inside a closed mystery crate; the player places an identical set of bottles above the crate and swaps them until every bottle aligns with its hidden match underneath.
 
-- **Current Version:** `0.5.1`
+- **Current Version:** `0.5.2`
 - **Live Site:** https://mudasirunar.github.io/bottle_sort/
 - **Repository:** https://github.com/mudasirunar/bottle_sort
 - **Platforms:** CrazyGames (Desktop 16:9 & Mobile), Mobile Safari/Chrome, Desktop Chrome/Edge/Safari/Firefox.

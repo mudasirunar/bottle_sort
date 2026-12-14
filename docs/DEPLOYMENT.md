@@ -25,7 +25,7 @@
    ```bash
    bash scripts/build-crazygames.sh
    ```
-   Output: `dist/bottle-sort-crazygames-v0.5.1.zip` (< 100 KB, ~22 files).
+   Output: `dist/bottle-sort-crazygames-v0.5.2.zip` (< 100 KB, ~22 files).
 2. Log in to the [CrazyGames Developer Portal](https://developer.crazygames.com/) → **Submit a game**.
 3. Upload the ZIP into the **CrazyGames Preview / QA Tool** first to verify SDK events (`loadingStart`, `loadingStop`, `gameplayStart`, `gameplayStop`, `happytime`), mute sync, and 16:9 iframe layout (`907×510`, `821×462`).
 4. Paste listing copy and upload your 3 cover images + 2 preview videos following [`docs/CRAZYGAMES_LISTING.md`](./CRAZYGAMES_LISTING.md).

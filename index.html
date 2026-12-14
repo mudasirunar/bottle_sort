@@ -14,12 +14,12 @@
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 
   <!-- Modular Styles -->
-  <link rel="stylesheet" href="./css/base.css?v=0.5.1" />
-  <link rel="stylesheet" href="./css/screens.css?v=0.5.1" />
-  <link rel="stylesheet" href="./css/board.css?v=0.5.1" />
-  <link rel="stylesheet" href="./css/animations.css?v=0.5.1" />
-  <link rel="stylesheet" href="./css/history.css?v=0.5.1" />
-  <link rel="stylesheet" href="./css/themes.css?v=0.5.1" />
+  <link rel="stylesheet" href="./css/base.css?v=0.5.2" />
+  <link rel="stylesheet" href="./css/screens.css?v=0.5.2" />
+  <link rel="stylesheet" href="./css/board.css?v=0.5.2" />
+  <link rel="stylesheet" href="./css/animations.css?v=0.5.2" />
+  <link rel="stylesheet" href="./css/history.css?v=0.5.2" />
+  <link rel="stylesheet" href="./css/themes.css?v=0.5.2" />
 </head>
 <body data-theme="wood">
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -28,7 +28,7 @@
     <!-- ==================== HOME SCREEN ==================== -->
     <section id="screen-home" class="screen screen--active" aria-label="Home">
       <div class="home-card">
-        <div class="brand-badge">v0.5.1</div>
+        <div class="brand-badge">v0.5.2</div>
         <h1 class="game-title">Bottle Sort</h1>
         <p class="game-subtitle">Crack the hidden order inside the mystery box.</p>
 
@@ -164,7 +164,12 @@
         </div>
       </div>
 
-      <p id="stage-hint" class="stage-hint">Tap a bottle below, then tap an empty slot on the box.</p>
+      <p id="stage-hint" class="stage-hint">Drag or tap bottles freely into any slot, or press ⚡ Auto-Place.</p>
+      <div id="first-round-guide" class="guide-pill hidden" role="status" aria-live="polite">
+        <span id="guide-step-badge" class="guide-pill__step">1/3</span>
+        <span id="guide-step-text" class="guide-pill__text"></span>
+        <button id="btn-guide-dismiss" class="guide-pill__close" type="button" aria-label="Dismiss tip">✕</button>
+      </div>
       <div id="rotate-tip" class="rotate-tip hidden" role="note">↻ Tip: Rotate phone for a wider board</div>
 
       <!-- Main Board Arena -->
@@ -344,19 +349,19 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Modular Scripts (in dependency order) -->
-  <script src="./js/config.js?v=0.5.1" defer></script>
-  <script src="./js/crazygames.js?v=0.5.1" defer></script>
-  <script src="./js/storage.js?v=0.5.1" defer></script>
-  <script src="./js/haptics.js?v=0.5.1" defer></script>
-  <script src="./js/bottles.js?v=0.5.1" defer></script>
-  <script src="./js/sound.js?v=0.5.1" defer></script>
-  <script src="./js/daily.js?v=0.5.1" defer></script>
-  <script src="./js/session.js?v=0.5.1" defer></script>
-  <script src="./js/router.js?v=0.5.1" defer></script>
-  <script src="./js/game.js?v=0.5.1" defer></script>
-  <script src="./js/effects.js?v=0.5.1" defer></script>
-  <script src="./js/drag.js?v=0.5.1" defer></script>
-  <script src="./js/history.js?v=0.5.1" defer></script>
-  <script src="./js/ui.js?v=0.5.1" defer></script>
+  <script src="./js/config.js?v=0.5.2" defer></script>
+  <script src="./js/crazygames.js?v=0.5.2" defer></script>
+  <script src="./js/storage.js?v=0.5.2" defer></script>
+  <script src="./js/haptics.js?v=0.5.2" defer></script>
+  <script src="./js/bottles.js?v=0.5.2" defer></script>
+  <script src="./js/sound.js?v=0.5.2" defer></script>
+  <script src="./js/daily.js?v=0.5.2" defer></script>
+  <script src="./js/session.js?v=0.5.2" defer></script>
+  <script src="./js/router.js?v=0.5.2" defer></script>
+  <script src="./js/game.js?v=0.5.2" defer></script>
+  <script src="./js/effects.js?v=0.5.2" defer></script>
+  <script src="./js/drag.js?v=0.5.2" defer></script>
+  <script src="./js/history.js?v=0.5.2" defer></script>
+  <script src="./js/ui.js?v=0.5.2" defer></script>
 </body>
 </html>
