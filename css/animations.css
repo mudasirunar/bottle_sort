@@ -59,7 +59,7 @@
 }
 
 .hud-correct--pop {
-  animation: hudPop 0.34s ease;
+  animation: hudPop 0.58s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Swap Glide Helper */
@@ -130,25 +130,26 @@
   animation: guidePulse 1.4s ease-in-out infinite;
 }
 
-/* Swap Feedback Juice: Subtle Crate Wiggle (-Colder) & Warm Lift (+Warmer) */
+/* Swap Feedback Juice: Readable Crate Wiggle (-Colder) & Warm Lift (+Warmer) */
 @keyframes crateWiggle {
-  0%, 100% { transform: translateX(0) rotate(0deg); }
-  20% { transform: translateX(-5px) rotate(-0.7deg); }
-  45% { transform: translateX(4px) rotate(0.6deg); }
-  70% { transform: translateX(-3px) rotate(-0.35deg); }
-  88% { transform: translateX(2px) rotate(0.2deg); }
+  0%, 100% { transform: translateX(0) rotate(0deg); filter: brightness(1); }
+  18% { transform: translateX(-7px) rotate(-1.1deg); filter: drop-shadow(0 0 14px rgba(248, 113, 113, 0.42)); }
+  40% { transform: translateX(6px) rotate(0.95deg); filter: drop-shadow(0 0 12px rgba(248, 113, 113, 0.32)); }
+  62% { transform: translateX(-4px) rotate(-0.6deg); filter: drop-shadow(0 0 8px rgba(248, 113, 113, 0.2)); }
+  82% { transform: translateX(2.5px) rotate(0.3deg); filter: brightness(1); }
 }
 
 @keyframes crateWarmPulse {
   0% { transform: scale(1); filter: brightness(1); }
-  40% { transform: scale(1.016); filter: brightness(1.09) drop-shadow(0 0 14px rgba(74, 222, 128, 0.35)); }
+  35% { transform: scale(1.024); filter: brightness(1.12) drop-shadow(0 0 20px rgba(74, 222, 128, 0.48)); }
+  60% { transform: scale(1.018); filter: brightness(1.08) drop-shadow(0 0 16px rgba(250, 204, 21, 0.35)); }
   100% { transform: scale(1); filter: brightness(1); }
 }
 
 .mystery-crate--colder {
-  animation: crateWiggle 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  animation: crateWiggle 0.68s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 .mystery-crate--warmer {
-  animation: crateWarmPulse 0.38s ease-out;
+  animation: crateWarmPulse 0.85s ease-in-out;
 }

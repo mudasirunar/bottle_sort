@@ -244,15 +244,15 @@ window.BottleSort.Effects = (function () {
 
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-      const speed = 1.8 + Math.random() * 3.4;
+      const speed = 1.2 + Math.random() * 2.2;
       sparkleParticles.push({
-        x: cx + (Math.random() - 0.5) * (rect ? rect.width * 0.55 : 40),
-        y: cy + (Math.random() - 0.5) * (rect ? rect.height * 0.4 : 20),
+        x: cx + (Math.random() - 0.5) * (rect ? rect.width * 0.6 : 45),
+        y: cy + (Math.random() - 0.5) * (rect ? rect.height * 0.45 : 22),
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.1,
-        size: 3.5 + Math.random() * 4,
+        vy: Math.sin(angle) * speed - 1.35,
+        size: 4.5 + Math.random() * 4.5,
         alpha: 1,
-        decay: 0.026 + Math.random() * 0.016,
+        decay: 0.011 + Math.random() * 0.007,
         color: colors[Math.floor(Math.random() * colors.length)]
       });
     }
@@ -266,8 +266,8 @@ window.BottleSort.Effects = (function () {
         const p = sparkleParticles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vx *= 0.96;
-        p.vy = p.vy * 0.96 + 0.06;
+        p.vx *= 0.975;
+        p.vy = p.vy * 0.975 + 0.035;
         p.alpha -= p.decay;
         if (p.alpha > 0.02) {
           ctx.save();
@@ -299,7 +299,7 @@ window.BottleSort.Effects = (function () {
     clearTimeout(crateEl._feedbackTimer);
     crateEl._feedbackTimer = setTimeout(() => {
       crateEl.classList.remove(cls);
-    }, 420);
+    }, kind === "warmer" ? 900 : 740);
   }
 
   return {
