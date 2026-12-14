@@ -27,6 +27,9 @@ window.BottleSort.UI = (function () {
   let viewingCompletedDaily = false;
   let toastTimer = null;
   let customCount = Config.CUSTOM_RANGE.DEFAULT;
+  const BOTTLE_ICON_SVG =
+    '<svg class="pill-bottle-icon" width="13" height="15" viewBox="0 0 18 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h4v3.5l2.5 3.2A3 3 0 0 1 14 10.6V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9.4a3 3 0 0 1 .5-1.9L7 5.5V2z" fill="currentColor" fill-opacity="0.22"/><path d="M6.5 2h5"/><line x1="4.5" y1="14" x2="13.5" y2="14" stroke-opacity="0.7"/></svg>';
+
   const BOLT_ICON_SVG =
     '<svg class="bolt-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
 
@@ -376,13 +379,15 @@ window.BottleSort.UI = (function () {
     const pill = $("hud-difficulty");
     pill.classList.toggle("difficulty-pill--vault", Boolean(state.isVault));
     if (isCampaign) {
-      pill.textContent = state.isVault
-        ? `👑 Vault · Lv.${state.campaignLevel}`
-        : `Level ${state.campaignLevel} · ${state.difficulty.count}`;
+      if (state.isVault) {
+        pill.innerHTML = `👑 Vault · Lv.${state.campaignLevel}<span class="pill-sep">·</span><span class="pill-bottles" aria-label="${state.difficulty.count} bottles">${BOTTLE_ICON_SVG}${state.difficulty.count}</span>`;
+      } else {
+        pill.innerHTML = `Level ${state.campaignLevel}<span class="pill-sep">·</span><span class="pill-bottles" aria-label="${state.difficulty.count} bottles">${BOTTLE_ICON_SVG}${state.difficulty.count}</span>`;
+      }
     } else if (isDaily) {
-      pill.textContent = `Daily · ${state.dailyDate}`;
+      pill.innerHTML = `Daily<span class="pill-sep">·</span><span class="pill-bottles" aria-label="${state.difficulty.count} bottles">${BOTTLE_ICON_SVG}${state.difficulty.count}</span>`;
     } else {
-      pill.textContent = `${state.difficulty.label} · ${state.difficulty.count}`;
+      pill.innerHTML = `${state.difficulty.label}<span class="pill-sep">·</span><span class="pill-bottles" aria-label="${state.difficulty.count} bottles">${BOTTLE_ICON_SVG}${state.difficulty.count}</span>`;
     }
 
     $("screen-game").classList.toggle("screen--vault", Boolean(state.isVault));

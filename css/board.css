@@ -52,7 +52,24 @@
   color: var(--accent);
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   white-space: nowrap;
+}
+
+.pill-sep {
+  opacity: 0.45;
+}
+
+.pill-bottles {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pill-bottle-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  color: currentColor;
 }
 
 .hint-btn {
