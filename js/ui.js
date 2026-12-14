@@ -27,6 +27,9 @@ window.BottleSort.UI = (function () {
   let viewingCompletedDaily = false;
   let toastTimer = null;
   let customCount = Config.CUSTOM_RANGE.DEFAULT;
+  const BOLT_ICON_SVG =
+    '<svg class="bolt-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+
   let guideActive = false;
   let guideStepShown = 0;
   let guideDismissTimer = null;
@@ -133,7 +136,7 @@ window.BottleSort.UI = (function () {
 
     if (state.phase === "placing") {
       step = 1;
-      text = "Drag or tap bottles into slots — or hit ⚡ Auto-Place!";
+      text = `Drag or tap bottles into slots — or hit ${BOLT_ICON_SVG} Auto-Place!`;
     } else if (state.phase === "swapping" && state.moves === 0) {
       step = 2;
       text = "That's how many match the box! Drag or tap two bottles to swap.";
@@ -151,7 +154,7 @@ window.BottleSort.UI = (function () {
     if (step !== guideStepShown) {
       guideStepShown = step;
       $("guide-step-badge").textContent = `${step}/3`;
-      $("guide-step-text").textContent = text;
+      $("guide-step-text").innerHTML = text;
       pill.style.animation = "none";
       void pill.offsetWidth;
       pill.style.animation = "";
@@ -548,11 +551,11 @@ window.BottleSort.UI = (function () {
         }
         trayEl.appendChild(wrap);
       });
-      $("stage-hint").textContent = selectedTrayId
+      $("stage-hint").innerHTML = selectedTrayId
         ? "Tap any slot on top of the box to place this bottle."
         : selectedSlotIndex !== null
           ? "Tap any slot to move or swap this bottle."
-          : "Drag or tap bottles freely into any slot, or press ⚡ Auto-Place.";
+          : `Drag or tap bottles freely into any slot, or press ${BOLT_ICON_SVG} Auto-Place.`;
     } else {
       trayWrap.classList.add("tray-wrap--hidden");
       $("stage-hint").textContent =

@@ -437,6 +437,9 @@
 }
 
 .auto-place-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border: 1px solid rgba(56, 189, 248, 0.45);
   background: rgba(56, 189, 248, 0.14);
   color: #bae6fd;
@@ -446,6 +449,14 @@
   border-radius: 999px;
   cursor: pointer;
   transition: transform 0.14s ease, background 0.16s ease;
+}
+
+.bolt-icon {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+  color: #fbbf24;
+  filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.35));
 }
 
 .auto-place-btn:hover {

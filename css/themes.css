@@ -144,6 +144,11 @@ body[data-theme="cardboard"] .auto-place-btn {
   border-color: rgba(2, 132, 199, 0.35);
 }
 
+body[data-theme="cardboard"] .bolt-icon {
+  color: #d97706;
+  filter: none;
+}
+
 body[data-theme="cardboard"] .best-badge {
   background: rgba(22, 163, 74, 0.14);
   color: #15803d;
@@ -346,6 +351,11 @@ body[data-theme="neon"] .guide-pill__step {
 body[data-theme="neon"] .guide-pill__close {
   background: rgba(56, 189, 248, 0.18);
   color: #bae6fd;
+}
+
+body[data-theme="neon"] .bolt-icon {
+  color: #facc15;
+  filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.5));
 }
 
 /* Consistent Green Border + Fill for Hint-Locked & Winning Slots across ALL Themes */
