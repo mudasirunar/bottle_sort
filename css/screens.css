@@ -700,3 +700,17 @@ body:has(.modal--open) {
   font-weight: 600;
   margin-bottom: 14px;
 }
+
+.modal-card--fail .win-stat {
+  border-color: rgba(239, 68, 68, 0.24);
+}
+
+.modal-card--fail #btn-retry-vault {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(239, 68, 68, 0.32);
+}
+
+.modal-card--fail #btn-retry-vault:hover {
+  background: linear-gradient(135deg, #f87171, #ef4444);
+}
