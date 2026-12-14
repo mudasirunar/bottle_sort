@@ -7,6 +7,15 @@ All notable changes to **Bottle Sort** are documented here, aligned with Git rel
 
 ---
 
+## [0.5.1] — 2026-12-15 (`tag: v0.5.1`)
+
+### Added
+- **Pointer-Event Drag-and-Drop (`js/drag.js`):** Smooth drag-and-drop alongside tap-to-swap across desktop and mobile/touch devices, with full gesture isolation (`touch-action: none`, pointer capture, `overscroll-behavior: contain`) so dragging never triggers page scroll or pull-to-refresh.
+- **Free Initial Placement (`js/game.js`, `js/ui.js`, `js/drag.js`):** During Phase 1 (`placing`), players can freely move already-placed bottles to empty slots, swap two placed bottles, replace an occupied slot from the tray, or drag a placed bottle back to the tray at `0` moves before the timer starts.
+- **Drag Audio & Animations (`js/sound.js`, `css/animations.css`, `css/board.css`):** Added `playHoverTick()` and `playCancel()` SFX, velocity-based bottle tilt, upward touch lift (`-26px`) on mobile, cached drop-target rects for zero-latency 1:1 cursor tracking, simultaneous glide-swap on drop, and spring-back on invalid drops.
+
+---
+
 ## [0.5.0] — 2026-12-15 (`tag: v0.5.0`)
 - Expanded the 2.5D SVG bottle palette from 7 to **10 distinct bottles** (`js/bottles.js`): added **Berry Rose** (magenta + heart emblem), **Arctic Mint** (teal + cross emblem), and **Dark Espresso** (charcoal + gold diagonal stripes).
 - Added **Custom Crate Mode (`3–10` bottles)** on Select Difficulty with `−`/`+` stepper, slider, auto-scaled hints (`1`–`3`) and star thresholds, per-count Best Scores & Auto-Save/Resume, and clean hash routes (`#/play/custom/10`).
