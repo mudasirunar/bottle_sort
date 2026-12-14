@@ -914,29 +914,12 @@ window.BottleSort.UI = (function () {
               : "Box Unlocked!";
       }
 
-      const scoreBlock = $("win-score-block");
-      const diffEl = $("win-difficulty");
-      const levelScore =
-        state.mode === "campaign" && campaignOutcome
-          ? campaignOutcome.score
-          : Campaign
-            ? Campaign.calculatePoints(state.difficulty, state.moves, stars).score
-            : 0;
-      if (scoreBlock) {
-        $("win-score-value").textContent = levelScore.toLocaleString();
-        scoreBlock.classList.remove("hidden");
-      }
-      if (diffEl) diffEl.classList.add("win-subtitle--compact");
-
       if (state.mode === "campaign" && campaignOutcome) {
-        diffEl.textContent = state.isVault
+        $("win-difficulty").textContent = state.isVault
           ? `👑 ${state.campaignSpec.mascotName} Defeated · ${state.difficulty.count} Bottles`
           : `${state.campaignSpec.tierLabel} · ${state.difficulty.count} Bottles`;
-        const badges = [];
-        if (campaignOutcome.isNewHighScore) badges.push("New High Score!");
-        if (campaignOutcome.hintEarned > 0) badges.push("+1 💡 Hint!");
-        $("win-best-badge").textContent = badges.join(" · ");
-        $("win-best-badge").classList.toggle("hidden", badges.length === 0);
+        $("win-best-badge").textContent = "+1 💡 Hint!";
+        $("win-best-badge").classList.toggle("hidden", campaignOutcome.hintEarned <= 0);
         $("btn-play-again").textContent = `Level ${campaignOutcome.nextLevel}`;
         $("btn-win-home").textContent = "Home";
         $("btn-win-home").classList.remove("hidden");
