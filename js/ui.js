@@ -196,7 +196,7 @@ window.BottleSort.UI = (function () {
             : `${savedCampaign.moves} moves · ${savedCampaign.correctCount}/${spec.count} correct`;
     } else {
       $("campaign-btn-title").textContent = spec.isVault
-        ? `👑 Vault Challenge · Lv.${spec.level}`
+        ? `Vault Challenge · Lv.${spec.level}`
         : `Play · Level ${spec.level}`;
       $("campaign-btn-sub").textContent = spec.isVault
         ? `${spec.mascotName} · ${spec.count} Bottles · ${spec.moveLimit} Moves`
@@ -380,7 +380,7 @@ window.BottleSort.UI = (function () {
     pill.classList.toggle("difficulty-pill--vault", Boolean(state.isVault));
     if (isCampaign) {
       if (state.isVault) {
-        pill.innerHTML = `👑 Vault · Lv.${state.campaignLevel}<span class="pill-sep">·</span><span class="pill-bottles" aria-label="${state.difficulty.count} bottles">${BOTTLE_ICON_SVG}${state.difficulty.count}</span>`;
+        pill.innerHTML = `Vault · Lv.${state.campaignLevel}<span class="pill-sep">·</span><span class="pill-bottles" aria-label="${state.difficulty.count} bottles">${BOTTLE_ICON_SVG}${state.difficulty.count}</span>`;
       } else {
         pill.innerHTML = `Level ${state.campaignLevel}<span class="pill-sep">·</span><span class="pill-bottles" aria-label="${state.difficulty.count} bottles">${BOTTLE_ICON_SVG}${state.difficulty.count}</span>`;
       }
@@ -916,7 +916,7 @@ window.BottleSort.UI = (function () {
 
       if (state.mode === "campaign" && campaignOutcome) {
         $("win-difficulty").textContent = state.isVault
-          ? `👑 ${state.campaignSpec.mascotName} Defeated · ${state.difficulty.count} Bottles`
+          ? `${state.campaignSpec.mascotName} Defeated · ${state.difficulty.count} Bottles`
           : `${state.campaignSpec.tierLabel} · ${state.difficulty.count} Bottles`;
         $("win-best-badge").textContent = "+1 💡 Hint!";
         $("win-best-badge").classList.toggle("hidden", campaignOutcome.hintEarned <= 0);
@@ -949,7 +949,7 @@ window.BottleSort.UI = (function () {
       $("win-moves").textContent = isFirstTryWin ? "1st Try!" : state.moves;
       $("win-time").textContent = formatTime(state.seconds);
       openModal("modal-win");
-    }, isFirstTryWin ? 1550 : 1250);
+    }, isFirstTryWin ? 1550 : state.isVault ? 1450 : 1250);
   }
 
   function copyShareText(text) {

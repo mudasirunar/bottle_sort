@@ -182,7 +182,7 @@ window.BottleSort.Mascot = (function () {
       setTimeout(() => overlay.classList.add("hidden"), 260);
       dock.classList.remove("vault-mascot--waiting");
       dock.classList.add("vault-mascot--land");
-      setTimeout(() => dock.classList.remove("vault-mascot--land"), 460);
+      setTimeout(() => dock.classList.remove("vault-mascot--land"), 620);
     };
 
     overlay.onclick = finishIntro;
@@ -215,11 +215,11 @@ window.BottleSort.Mascot = (function () {
   }
 
   function reactWarmer() {
-    setMood("angry", 950);
+    setMood("angry", 1200);
   }
 
   function reactColder() {
-    setMood("smug", 950);
+    setMood("smug", 1250);
   }
 
   function reactFail() {

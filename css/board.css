@@ -955,7 +955,7 @@ body.is-dragging * {
   width: 58px;
   height: 52px;
   pointer-events: none;
-  z-index: 120;
+  z-index: 30;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
   transition: opacity 0.22s ease;
 }
