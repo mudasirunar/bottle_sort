@@ -103,7 +103,16 @@ window.BottleSort.Effects = (function () {
     el.classList.add("hud-correct--pop");
   }
 
+  function stopSparkles() {
+    if (sparkleRaf) {
+      cancelAnimationFrame(sparkleRaf);
+      sparkleRaf = null;
+    }
+    sparkleParticles = [];
+  }
+
   function launchConfetti() {
+    stopSparkles();
     const canvas = document.getElementById("confetti-canvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -146,6 +155,7 @@ window.BottleSort.Effects = (function () {
   }
 
   function launchMiracleCelebration() {
+    stopSparkles();
     const canvas = document.getElementById("confetti-canvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -201,5 +211,104 @@ window.BottleSort.Effects = (function () {
     requestAnimationFrame(frame);
   }
 
-  return { animateSwap, animateAutoPlace, pulseHud, launchConfetti, launchMiracleCelebration };
+  let sparkleParticles = [];
+  let sparkleRaf = null;
+
+  function drawStar(ctx, x, y, r) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y);
+    ctx.quadraticCurveTo(x, y, x, y - r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function launchWarmerSparkles(anchorEl, intensity = 1) {
+    const canvas = document.getElementById("confetti-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    const rect = anchorEl ? anchorEl.getBoundingClientRect() : null;
+    const cx = rect ? rect.left + rect.width / 2 : canvas.width / 2;
+    const cy = rect ? rect.top + rect.height / 2 : canvas.height * 0.25;
+
+    const colors = ["#fde047", "#4ade80", "#f59e0b", "#ffffff"];
+    const count = Math.min(24, 14 + Math.max(0, intensity - 1) * 6);
+
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const speed = 1.8 + Math.random() * 3.4;
+      sparkleParticles.push({
+        x: cx + (Math.random() - 0.5) * (rect ? rect.width * 0.55 : 40),
+        y: cy + (Math.random() - 0.5) * (rect ? rect.height * 0.4 : 20),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.1,
+        size: 3.5 + Math.random() * 4,
+        alpha: 1,
+        decay: 0.026 + Math.random() * 0.016,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+
+    if (sparkleRaf) return;
+
+    function frame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const next = [];
+      for (let i = 0; i < sparkleParticles.length; i++) {
+        const p = sparkleParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.96;
+        p.vy = p.vy * 0.96 + 0.06;
+        p.alpha -= p.decay;
+        if (p.alpha > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          drawStar(ctx, p.x, p.y, p.size * (0.6 + p.alpha * 0.4));
+          ctx.restore();
+          next.push(p);
+        }
+      }
+      sparkleParticles = next;
+      if (sparkleParticles.length > 0) {
+        sparkleRaf = requestAnimationFrame(frame);
+      } else {
+        sparkleRaf = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    sparkleRaf = requestAnimationFrame(frame);
+  }
+
+  function animateCrateFeedback(crateEl, kind) {
+    if (!crateEl) return;
+    crateEl.classList.remove("mystery-crate--warmer", "mystery-crate--colder");
+    void crateEl.offsetWidth;
+    const cls = kind === "warmer" ? "mystery-crate--warmer" : "mystery-crate--colder";
+    crateEl.classList.add(cls);
+    clearTimeout(crateEl._feedbackTimer);
+    crateEl._feedbackTimer = setTimeout(() => {
+      crateEl.classList.remove(cls);
+    }, 420);
+  }
+
+  return {
+    animateSwap,
+    animateAutoPlace,
+    pulseHud,
+    launchWarmerSparkles,
+    animateCrateFeedback,
+    launchConfetti,
+    launchMiracleCelebration
+  };
 })();

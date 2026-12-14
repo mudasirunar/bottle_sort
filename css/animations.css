@@ -129,3 +129,26 @@
 .guide-pulse {
   animation: guidePulse 1.4s ease-in-out infinite;
 }
+
+/* Swap Feedback Juice: Subtle Crate Wiggle (-Colder) & Warm Lift (+Warmer) */
+@keyframes crateWiggle {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-5px) rotate(-0.7deg); }
+  45% { transform: translateX(4px) rotate(0.6deg); }
+  70% { transform: translateX(-3px) rotate(-0.35deg); }
+  88% { transform: translateX(2px) rotate(0.2deg); }
+}
+
+@keyframes crateWarmPulse {
+  0% { transform: scale(1); filter: brightness(1); }
+  40% { transform: scale(1.016); filter: brightness(1.09) drop-shadow(0 0 14px rgba(74, 222, 128, 0.35)); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+.mystery-crate--colder {
+  animation: crateWiggle 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.mystery-crate--warmer {
+  animation: crateWarmPulse 0.38s ease-out;
+}
