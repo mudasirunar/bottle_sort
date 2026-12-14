@@ -383,10 +383,40 @@
   margin-bottom: 6px;
 }
 
+.win-score-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 12px 0 6px;
+}
+
+.win-score-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.win-score-value {
+  font-size: 2.25rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
 .win-subtitle {
   color: var(--text-muted);
   font-size: 0.92rem;
   margin-top: 4px;
+}
+
+.win-subtitle--compact {
+  font-size: 0.8rem;
+  margin-top: 2px;
+  opacity: 0.88;
 }
 
 .best-badge {

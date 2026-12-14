@@ -418,7 +418,15 @@ test("Campaign tier curve, Vault move limits, per-player Vault order lock, share
   assert.equal(v2.phase, "won");
   assert.equal(Campaign.getHints(), hintsBeforeWin + 1);
   assert.equal(Campaign.getSavedVaultOrder(10), null);
-  assert.ok(Campaign.getProgress().totalScore > 0);
+  assert.ok(Campaign.getProgress().bestScore > 0);
+
+  // Fair proportional per-level scoring: 1-star 7 bottles beats 3-star 4 bottles at par, and moves under par add bonus
+  const s4AtPar = Campaign.calculatePoints(l1, l1.star3, 3);
+  const s4Fast = Campaign.calculatePoints(l1, 3, 3);
+  const s7Low = Campaign.calculatePoints({ count: 7, star3: 12, isVault: false, moveLimit: null }, 19, 1);
+  assert.equal(s4AtPar.score, 600);
+  assert.ok(s4Fast.score > s4AtPar.score, "Moves under 3-star par earn efficiency bonus");
+  assert.ok(s7Low.score > s4AtPar.score, "Harder 7-bottle 1-star clear outscores 4-bottle 3-star at par");
   assert.equal(Storage.hasSeenGuide(), true, "Returning Campaign player skips first-round guide");
   Game.stopTimer();
 });

@@ -8,7 +8,8 @@ window.BottleSort.Campaign = (function () {
     return {
       currentLevel: 1,
       highestLevel: 1,
-      totalScore: 0,
+      bestScore: 0,
+      lastScore: 0,
       totalStars: 0,
       vaultsCleared: 0,
       hints: STARTING_HINTS,
@@ -120,7 +121,8 @@ window.BottleSort.Campaign = (function () {
     return {
       currentLevel: d.currentLevel,
       highestLevel: d.highestLevel,
-      totalScore: d.totalScore,
+      bestScore: d.bestScore || 0,
+      lastScore: d.lastScore || 0,
       totalStars: d.totalStars,
       vaultsCleared: d.vaultsCleared,
       hints: d.hints
@@ -171,14 +173,21 @@ window.BottleSort.Campaign = (function () {
 
   function calculatePoints(spec, moves, stars) {
     const base = spec.count * 100;
-    const starBonus = stars * 150;
+    const starMultiplier = stars === 3 ? 1.5 : stars === 2 ? 1.25 : 1.0;
+    const baseWithStars = Math.round(base * starMultiplier);
+    const movesUnderPar = Math.max(0, spec.star3 - moves);
+    const efficiencyBonus = movesUnderPar * 25;
     const spareMoves =
       spec.isVault && spec.moveLimit ? Math.max(0, spec.moveLimit - moves) : 0;
     const vaultBonus = spec.isVault ? 500 + spareMoves * 50 : 0;
+    const score = baseWithStars + efficiencyBonus + vaultBonus;
     return {
-      pointsEarned: base + starBonus + vaultBonus,
+      score,
+      pointsEarned: score,
       base,
-      starBonus,
+      starMultiplier,
+      efficiencyBonus,
+      movesUnderPar,
       vaultBonus,
       spareMoves
     };
@@ -188,7 +197,12 @@ window.BottleSort.Campaign = (function () {
     const d = loadData();
     const breakdown = calculatePoints(spec, moves, stars);
 
-    d.totalScore += breakdown.pointsEarned;
+    const prevBest = d.bestScore || 0;
+    const isNewHighScore = breakdown.score > prevBest;
+    if (isNewHighScore) {
+      d.bestScore = breakdown.score;
+    }
+    d.lastScore = breakdown.score;
     d.totalStars += stars;
 
     const hintEarned = spec.isVault ? 1 : 0;
@@ -207,7 +221,8 @@ window.BottleSort.Campaign = (function () {
     return {
       ...breakdown,
       hintEarned,
-      totalScore: d.totalScore,
+      bestScore: d.bestScore,
+      isNewHighScore,
       totalStars: d.totalStars,
       hintsLeft: d.hints,
       nextLevel: d.currentLevel

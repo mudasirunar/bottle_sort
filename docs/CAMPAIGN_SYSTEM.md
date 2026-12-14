@@ -22,9 +22,9 @@ Every **10th level** (`10, 20, 30, 40...`) is a **Vault Challenge** guarded by a
 
 - **Fair Vault Retries:** If you run out of moves on a Vault Challenge, the mascot stays locked to the **same secret bottle order** for you on retry so you can learn from your previous attempt and crack it!
 - **Shared Hint Bank:** You begin Campaign Level 1 with **3 Hints** shared across your entire Campaign run. Clearing any Vault Challenge awards **`+1` Hint** to your bank. *(Classic and Daily keep their normal per-round hints.)*
-- **Campaign Score:** Every cleared level adds to your cumulative score:
-  - **Base Clear:** `bottles × 100` pts
-  - **Star Bonus:** `+150` pts per star (`★★★` = `+450` pts)
+- **Per-Level Campaign Score & High Score:** Every cleared level awards a fair per-level score so players can chase and beat their personal High Score (`bestScore`):
+  - **Scaled Base:** `(bottles × 100) × starMultiplier` (`1★ = 1.0×`, `2★ = 1.25×`, `3★ = 1.5×`)
+  - **Efficiency Bonus:** `+25` pts per move saved under `3★` par (`star3`)
   - **Vault Bonus:** `+500` pts + `+50` pts per spare move remaining
 
 ---
@@ -38,7 +38,8 @@ Every **10th level** (`10, 20, 30, 40...`) is a **Vault Challenge** guarded by a
     {
       "currentLevel": 1,
       "highestLevel": 1,
-      "totalScore": 0,
+      "bestScore": 0,
+      "lastScore": 0,
       "totalStars": 0,
       "vaultsCleared": 0,
       "hints": 3,

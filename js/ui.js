@@ -197,9 +197,7 @@ window.BottleSort.UI = (function () {
         : `Play · Level ${spec.level}`;
       $("campaign-btn-sub").textContent = spec.isVault
         ? `${spec.mascotName} · ${spec.count} Bottles · ${spec.moveLimit} Moves`
-        : progress.totalScore > 0
-          ? `${spec.tierLabel} · ${spec.count} Bottles · ${progress.totalScore.toLocaleString()} pts`
-          : `${spec.tierLabel} · ${spec.count} Bottles`;
+        : `${spec.tierLabel} · ${spec.count} Bottles`;
     }
     $("campaign-btn-pill").textContent = `★ ${progress.totalStars}`;
 
@@ -911,13 +909,25 @@ window.BottleSort.UI = (function () {
               : "Box Unlocked!";
       }
 
+      const scoreBlock = $("win-score-block");
+      const diffEl = $("win-difficulty");
+      if (scoreBlock) scoreBlock.classList.add("hidden");
+      if (diffEl) diffEl.classList.remove("win-subtitle--compact");
+
       if (state.mode === "campaign" && campaignOutcome) {
-        $("win-difficulty").textContent = state.isVault
+        if (scoreBlock) {
+          $("win-score-value").textContent = campaignOutcome.score.toLocaleString();
+          scoreBlock.classList.remove("hidden");
+        }
+        diffEl.textContent = state.isVault
           ? `👑 ${state.campaignSpec.mascotName} Defeated · ${state.difficulty.count} Bottles`
           : `${state.campaignSpec.tierLabel} · ${state.difficulty.count} Bottles`;
-        const hintTag = campaignOutcome.hintEarned > 0 ? " · +1 💡 Hint!" : "";
-        $("win-best-badge").textContent = `+${campaignOutcome.pointsEarned} pts · Score: ${campaignOutcome.totalScore.toLocaleString()}${hintTag}`;
-        $("win-best-badge").classList.remove("hidden");
+        diffEl.classList.add("win-subtitle--compact");
+        const badges = [];
+        if (campaignOutcome.isNewHighScore) badges.push("New High Score!");
+        if (campaignOutcome.hintEarned > 0) badges.push("+1 💡 Hint!");
+        $("win-best-badge").textContent = badges.join(" · ");
+        $("win-best-badge").classList.toggle("hidden", badges.length === 0);
         $("btn-play-again").textContent = `Level ${campaignOutcome.nextLevel}`;
         $("btn-win-home").textContent = "Home";
         $("btn-win-home").classList.remove("hidden");
