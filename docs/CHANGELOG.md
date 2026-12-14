@@ -7,6 +7,18 @@ All notable changes to **Bottle Sort** are documented here.
 
 ---
 
+## [0.4.0] — CrazyGames Launch Readiness & Desktop Optimization
+- Added `js/crazygames.js` — safe **CrazyGames SDK v3** adapter (`init`, `loadingStart`/`loadingStop`, `gameplayStart`/`gameplayStop`, `happytime`, live platform `muteAudio` listener, `systemInfo` device detection, and Full-Launch ad hooks disabled by default for Basic Launch).
+- Upgraded `js/sound.js` with external/platform mute synchronization, iOS `touchend`/`pointerdown` AudioContext resumption, and automatic background music pause/resume on `visibilitychange`.
+- Upgraded `js/haptics.js` to prefer CrazyGames SDK device detection so touchscreen laptops do not trigger mobile vibration settings.
+- Added 1-click **Play Now** CTA on Home (remembers last played Classic difficulty via `Storage.getLastDifficulty()`), plus a compact **Levels** button in the secondary row, meeting CrazyGames' 1-click-to-gameplay guideline.
+- Added full desktop keyboard controls (`1`–`7` for slots, `A` Auto-Place, `H` Hint, `R` Restart, `Esc` cancel/close) with `focus-visible` outlines and iframe scroll-key prevention (`Space`/`ArrowUp`/`ArrowDown`).
+- Added compact landscape viewport breakpoints (`max-height: 640px`, `620px`, `500px`) so the game fits cleanly above the fold inside CrazyGames' 16:9 desktop iframes (`907×510`, `821×462`, `1077×606`, `800×450`).
+- Made **Share Result** portal-compliant (omits external GitHub Pages URL when running on CrazyGames, with reliable clipboard fallback).
+- Fixed a duplicate `<div class="topbar-right">` wrapper in `index.html`.
+- Added `scripts/build-crazygames.sh` to package and validate a clean CrazyGames upload ZIP in `dist/`.
+- Added `docs/AGENTS.md` and `docs/CRAZYGAMES_LISTING.md` and updated all project documentation.
+
 ## [0.3.1] — UI Polish, Crisp SVG Icons & Mobile Layout
 - Replaced top-bar sound button with a **Settings (`⚙️`)** icon button (ordered left-to-right: Hint → Reset → Settings) so players can switch themes and audio mid-round.
 - Upgraded Back (`<` iOS-style chevron), Reset, Settings, Hint lightbulb (with mobile notification-style count badge), and all 3 Theme Picker icons (Wood, Cardboard, Neon) to custom inline SVGs.

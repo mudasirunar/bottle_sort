@@ -1,7 +1,7 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.Storage = (function () {
-  const { STORAGE_KEYS, DEFAULT_SETTINGS } = window.BottleSort.Config;
+  const { STORAGE_KEYS, DEFAULT_SETTINGS, DIFFICULTIES } = window.BottleSort.Config;
   const LUCKY_KEY = "bottle_sort_lucky_wins_v1";
 
   function getSettings() {
@@ -77,6 +77,24 @@ window.BottleSort.Storage = (function () {
     return map[difficultyKey];
   }
 
+  function getLastDifficulty() {
+    try {
+      const key = localStorage.getItem(STORAGE_KEYS.LAST_DIFFICULTY);
+      return key && DIFFICULTIES[key] ? key : "medium";
+    } catch {
+      return "medium";
+    }
+  }
+
+  function saveLastDifficulty(difficultyKey) {
+    if (!DIFFICULTIES[difficultyKey]) return;
+    try {
+      localStorage.setItem(STORAGE_KEYS.LAST_DIFFICULTY, difficultyKey);
+    } catch {
+      // Ignore
+    }
+  }
+
   function clearScores() {
     try {
       localStorage.removeItem(STORAGE_KEYS.SCORES);
@@ -93,6 +111,8 @@ window.BottleSort.Storage = (function () {
     saveBestScore,
     getLuckyWins,
     recordLuckyWin,
+    getLastDifficulty,
+    saveLastDifficulty,
     clearScores
   };
 })();

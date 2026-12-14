@@ -177,3 +177,14 @@ body {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* Keyboard focus ring for accessibility */
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.diff-card:focus-visible,
+.theme-chip:focus-visible,
+.auto-place-btn:focus-visible,
+.history-header:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

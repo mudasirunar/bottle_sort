@@ -5,20 +5,47 @@ window.BottleSort.Sound = (function () {
   let ctx = null;
   let musicInterval = null;
   let musicStep = 0;
+  let externalMuted = false;
 
   const MELODY = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 392.0];
+
+  function isExternallyMuted() {
+    const cg = window.BottleSort.CrazyGames;
+    return externalMuted || Boolean(cg && cg.isMutedByPlatform && cg.isMutedByPlatform());
+  }
 
   function ensureContext() {
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) ctx = new AudioCtx();
     }
-    if (ctx && ctx.state === "suspended") ctx.resume();
+    if (ctx && ctx.state === "suspended" && !isExternallyMuted()) {
+      ctx.resume().catch(() => {});
+    }
     return ctx;
   }
 
+  function resumeContext() {
+    if (ctx && ctx.state === "suspended" && !isExternallyMuted()) {
+      ctx.resume().catch(() => {});
+    }
+  }
+
+  function setExternalMute(muted) {
+    externalMuted = Boolean(muted);
+    if (externalMuted) {
+      stopMusic();
+      if (ctx && ctx.state === "running") {
+        ctx.suspend().catch(() => {});
+      }
+    } else {
+      resumeContext();
+      syncMusic();
+    }
+  }
+
   function tone(freq, duration, type = "sine", volume = 0.14, delay = 0) {
-    if (!Storage.getSettings().sfx) return;
+    if (isExternallyMuted() || !Storage.getSettings().sfx) return;
     const audio = ensureContext();
     if (!audio) return;
 
@@ -96,12 +123,12 @@ window.BottleSort.Sound = (function () {
   }
 
   function startMusic() {
-    if (musicInterval || !Storage.getSettings().music) return;
+    if (musicInterval || isExternallyMuted() || !Storage.getSettings().music) return;
     const audio = ensureContext();
     if (!audio) return;
 
     musicInterval = setInterval(() => {
-      if (!Storage.getSettings().music) {
+      if (isExternallyMuted() || !Storage.getSettings().music || document.hidden) {
         stopMusic();
         return;
       }
@@ -129,9 +156,26 @@ window.BottleSort.Sound = (function () {
   }
 
   function syncMusic() {
-    if (Storage.getSettings().music) startMusic();
-    else stopMusic();
+    if (!isExternallyMuted() && !document.hidden && Storage.getSettings().music) {
+      startMusic();
+    } else {
+      stopMusic();
+    }
   }
+
+  // Resume suspended AudioContext after iOS interruptions (CrazyGames requirement)
+  document.addEventListener("touchend", resumeContext, { passive: true });
+  document.addEventListener("pointerdown", resumeContext, { passive: true });
+
+  // Pause background music when browser tab or iframe is hidden
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopMusic();
+    } else {
+      resumeContext();
+      syncMusic();
+    }
+  });
 
   return {
     playClick,
@@ -145,6 +189,8 @@ window.BottleSort.Sound = (function () {
     playMiracleWin,
     startMusic,
     stopMusic,
-    syncMusic
+    syncMusic,
+    setExternalMute,
+    resumeContext
   };
 })();
