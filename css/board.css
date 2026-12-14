@@ -29,6 +29,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
@@ -37,16 +38,20 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .difficulty-pill {
-  padding: 7px 13px;
-  border-radius: 999px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--accent);
+  display: inline-flex;
+  align-items: center;
   white-space: nowrap;
 }
 
@@ -480,6 +485,9 @@
 
 @media (max-width: 420px) {
   .app-shell { padding: 10px; }
+  .topbar-left,
+  .topbar-right { gap: 6px; }
+  .difficulty-pill { padding: 0 10px; font-size: 0.76rem; }
   .slot { height: 90px; }
   .bottle-item { height: 74px; }
   .mystery-crate { height: 136px; }
