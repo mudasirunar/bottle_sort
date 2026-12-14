@@ -7,6 +7,13 @@ All notable changes to **Bottle Sort** are documented here, aligned with Git rel
 
 ---
 
+## [0.5.2] — 2026-12-15 (`tag: v0.5.2`)
+
+### Added
+- **10-Second Guided First Round (`index.html`, `js/ui.js`, `js/storage.js`, `css/board.css`, `css/animations.css`):** Added a compact, non-blocking 3-step onboarding coach pill for brand-new players that guides initial placement / Auto-Place (`1/3`), explains the `Correct` counter (`2/3`), and highlights Warmer/Colder clues (`3/3`) with gentle spotlight pulses and automatic dismissal. Persisted via `localStorage` and automatically skipped for returning players with existing scores.
+
+---
+
 ## [0.5.1] — 2026-12-15 (`tag: v0.5.1`)
 
 ### Added

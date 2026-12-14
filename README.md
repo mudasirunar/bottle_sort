@@ -5,7 +5,7 @@ A fast, responsive HTML5 puzzle game inspired by the viral hidden-box bottle-sor
 Arrange your bottles above the mystery crate to match the hidden order inside. After every swap, you're told **how many bottles are in the exact right spot**—use pure deduction to crack the full sequence in as few moves as possible!
 
 - **Play Live:** https://mudasirunar.github.io/bottle_sort/
-- **Version:** `0.5.1`
+- **Version:** `0.5.2`
 
 ## Features
 - **1-Click Quick Play + 4 Difficulty Levels:** Jump straight into gameplay from Home or pick Easy (4), Medium (5), Hard (6), or Extreme (7) with fresh random puzzles every round.
@@ -25,7 +25,7 @@ Arrange your bottles above the mystery crate to match the hidden order inside. A
 - [Product Requirements (PRD)](./docs/PRD.md) — Rules, difficulty curves, and roadmap
 - [Deployment & Local Testing](./docs/DEPLOYMENT.md) — Local preview, CrazyGames ZIP build, and GitHub Pages workflow
 - [Store Listing](./docs/STORE_LISTING.md) — App Store / Play Store copy and privacy disclosure
-- [Changelog](./docs/CHANGELOG.md) — Full version history from `v0.1.0` to `v0.5.1`
+- [Changelog](./docs/CHANGELOG.md) — Full version history from `v0.1.0` to `v0.5.2`
 
 ## Run Locally & Build for CrazyGames
 ```bash
