@@ -911,18 +911,22 @@ window.BottleSort.UI = (function () {
 
       const scoreBlock = $("win-score-block");
       const diffEl = $("win-difficulty");
-      if (scoreBlock) scoreBlock.classList.add("hidden");
-      if (diffEl) diffEl.classList.remove("win-subtitle--compact");
+      const levelScore =
+        state.mode === "campaign" && campaignOutcome
+          ? campaignOutcome.score
+          : Campaign
+            ? Campaign.calculatePoints(state.difficulty, state.moves, stars).score
+            : 0;
+      if (scoreBlock) {
+        $("win-score-value").textContent = levelScore.toLocaleString();
+        scoreBlock.classList.remove("hidden");
+      }
+      if (diffEl) diffEl.classList.add("win-subtitle--compact");
 
       if (state.mode === "campaign" && campaignOutcome) {
-        if (scoreBlock) {
-          $("win-score-value").textContent = campaignOutcome.score.toLocaleString();
-          scoreBlock.classList.remove("hidden");
-        }
         diffEl.textContent = state.isVault
           ? `👑 ${state.campaignSpec.mascotName} Defeated · ${state.difficulty.count} Bottles`
           : `${state.campaignSpec.tierLabel} · ${state.difficulty.count} Bottles`;
-        diffEl.classList.add("win-subtitle--compact");
         const badges = [];
         if (campaignOutcome.isNewHighScore) badges.push("New High Score!");
         if (campaignOutcome.hintEarned > 0) badges.push("+1 💡 Hint!");
