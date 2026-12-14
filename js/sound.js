@@ -108,14 +108,22 @@ window.BottleSort.Sound = (function () {
     tone(1174.66, 0.2, "triangle", 0.13, 0.16);
   }
 
-  function playFeedback(delta) {
+  function playFeedback(delta, correctCount = 0, totalCount = 0) {
+    const progress = totalCount > 0 ? Math.max(0, Math.min(1, correctCount / totalCount)) : 0.5;
+    const pitchScale = 0.88 + progress * 0.48;
+
     if (delta > 0) {
-      tone(587.33, 0.12, "triangle", 0.12, 0.18);
-      tone(783.99, 0.16, "sine", 0.13, 0.27);
+      const root = 523.25 * pitchScale;
+      tone(root, 0.11, "triangle", 0.12, 0.14);
+      tone(root * 1.25, 0.14, "sine", 0.13, 0.22);
+      if (delta >= 2 || (totalCount > 0 && correctCount >= totalCount - 1)) {
+        tone(root * 1.5, 0.17, "triangle", 0.11, 0.3);
+      }
     } else if (delta < 0) {
-      tone(310, 0.14, "sine", 0.09, 0.18);
+      tone(300, 0.1, "sine", 0.085, 0.14);
+      tone(235, 0.13, "sine", 0.075, 0.22);
     } else {
-      tone(440, 0.1, "sine", 0.08, 0.18);
+      tone(400 + progress * 90, 0.09, "sine", 0.075, 0.14);
     }
   }
 

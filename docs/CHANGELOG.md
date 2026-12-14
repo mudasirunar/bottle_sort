@@ -7,6 +7,16 @@ All notable changes to **Bottle Sort** are documented here, aligned with Git rel
 
 ---
 
+## [0.5.3] — 2026-12-15 (`tag: v0.5.3`)
+
+### Added
+- **Richer Swap Feedback ("Juice") (`js/effects.js`, `js/sound.js`, `css/animations.css`, `js/ui.js`):**
+  - Added golden/emerald 4-point star sparkles (`launchWarmerSparkles`) around the Correct counter and a warm crate lift/glow (`0.85s`) on `+Warmer!` swaps.
+  - Added a readable horizontal crate wiggle (`0.68s`) with a brief red rim tint on `-Colder` swaps.
+  - Added progress-scaled rising pitch in `Sound.playFeedback()` as `correctCount` approaches `N/N` (with a celebratory third harmonic on `+2` jumps or 1 move away from solving), plus a soft descending two-note thud on `-Colder`.
+
+---
+
 ## [0.5.2] — 2026-12-15 (`tag: v0.5.2`)
 
 ### Added

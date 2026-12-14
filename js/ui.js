@@ -616,8 +616,14 @@ window.BottleSort.UI = (function () {
       if (result.won) {
         triggerWin(result);
       } else {
-        Sound.playFeedback(result.delta);
+        Sound.playFeedback(result.delta, result.correctCount, state.difficulty.count);
         Haptics.feedback(result.delta);
+        if (result.delta > 0) {
+          Effects.launchWarmerSparkles($("hud-correct-box"), result.delta);
+          Effects.animateCrateFeedback($("mystery-crate"), "warmer");
+        } else if (result.delta < 0) {
+          Effects.animateCrateFeedback($("mystery-crate"), "colder");
+        }
       }
     }
   }
