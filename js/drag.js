@@ -38,8 +38,8 @@ window.BottleSort.Drag = (function () {
   }
 
   function clearHoverClasses() {
-    document.querySelectorAll(".slot--drop-hover, .slot--drop-locked, .slot--drag-valid").forEach((el) => {
-      el.classList.remove("slot--drop-hover", "slot--drop-locked", "slot--drag-valid");
+    document.querySelectorAll(".slot--drop-hover, .slot--drop-locked, .slot--drag-valid, .tray-wrap--drop-hover").forEach((el) => {
+      el.classList.remove("slot--drop-hover", "slot--drop-locked", "slot--drag-valid", "tray-wrap--drop-hover");
     });
   }
 
@@ -50,9 +50,7 @@ window.BottleSort.Drag = (function () {
     slotsEl.querySelectorAll(".slot").forEach((slotEl) => {
       const idx = Number(slotEl.dataset.index);
       if (sourceType === "tray") {
-        if (state.slots[idx] === null) {
-          slotEl.classList.add("slot--drag-valid");
-        }
+        slotEl.classList.add("slot--drag-valid");
       } else if (sourceType === "slot") {
         if (idx !== sourceSlotIndex && !state.lockedSlots.includes(idx)) {
           slotEl.classList.add("slot--drag-valid");
@@ -87,6 +85,18 @@ window.BottleSort.Drag = (function () {
     });
 
     return bestEl;
+  }
+
+  function isOverTray(cx, cy) {
+    const trayWrap = document.getElementById("bottle-tray-wrap");
+    if (!trayWrap || trayWrap.classList.contains("tray-wrap--hidden")) return false;
+    const rect = trayWrap.getBoundingClientRect();
+    return (
+      cx >= rect.left - HIT_PADDING &&
+      cx <= rect.right + HIT_PADDING &&
+      cy >= rect.top - HIT_PADDING &&
+      cy <= rect.bottom + HIT_PADDING
+    );
   }
 
   function createGhost(bottleEl, rect) {
@@ -166,30 +176,46 @@ window.BottleSort.Drag = (function () {
     const cy = y + active.originRect.height / 2;
     const hitEl = findHoveredSlot(cx, cy);
     const hitIdx = hitEl ? Number(hitEl.dataset.index) : null;
+    const overTray =
+      !hitEl &&
+      state &&
+      state.phase === "placing" &&
+      active.sourceType === "slot" &&
+      isOverTray(cx, cy);
+    const hoverKey = hitEl ? `slot:${hitIdx}` : overTray ? "tray" : null;
 
-    if (hitIdx !== active.hoveredIndex) {
+    if (hoverKey !== active.hoverKey) {
       // Remove previous hover classes
       if (active.hoveredEl) {
-        active.hoveredEl.classList.remove("slot--drop-hover", "slot--drop-locked");
+        active.hoveredEl.classList.remove("slot--drop-hover", "slot--drop-locked", "tray-wrap--drop-hover");
       }
 
-      active.hoveredEl = hitEl;
+      active.hoverKey = hoverKey;
+      active.hoveredEl = hitEl || (overTray ? document.getElementById("bottle-tray-wrap") : null);
       active.hoveredIndex = hitIdx;
       active.hoveredKind = null;
 
-      if (hitEl && state) {
+      if (overTray && active.hoveredEl) {
+        active.hoveredEl.classList.add("tray-wrap--drop-hover");
+        active.hoveredKind = "unplace";
+        if (Sound && Sound.playHoverTick) Sound.playHoverTick();
+        if (Haptics && Haptics.tap) Haptics.tap();
+      } else if (hitEl && state) {
         if (active.sourceType === "tray") {
-          if (state.slots[hitIdx] === null) {
-            hitEl.classList.add("slot--drop-hover");
-            active.hoveredKind = "place";
-            if (Sound && Sound.playHoverTick) Sound.playHoverTick();
-            if (Haptics && Haptics.tap) Haptics.tap();
-          }
+          hitEl.classList.add("slot--drop-hover");
+          active.hoveredKind = "place";
+          if (Sound && Sound.playHoverTick) Sound.playHoverTick();
+          if (Haptics && Haptics.tap) Haptics.tap();
         } else if (active.sourceType === "slot") {
           if (hitIdx !== active.slotIndex) {
             if (state.lockedSlots.includes(hitIdx)) {
               hitEl.classList.add("slot--drop-locked");
               active.hoveredKind = "locked";
+            } else if (state.phase === "placing") {
+              hitEl.classList.add("slot--drop-hover");
+              active.hoveredKind = state.slots[hitIdx] !== null ? "placing-swap" : "placing-move";
+              if (Sound && Sound.playHoverTick) Sound.playHoverTick();
+              if (Haptics && Haptics.tap) Haptics.tap();
             } else {
               hitEl.classList.add("slot--drop-hover");
               active.hoveredKind = "swap";
@@ -344,6 +370,40 @@ window.BottleSort.Drag = (function () {
       animateDropIntoSlot(session, session.hoveredEl, () => {
         if (callbacks && callbacks.onDropPlace) {
           callbacks.onDropPlace(session.bottleId, targetIdx);
+        }
+      });
+      return;
+    }
+
+    if (!cancelled && session.hoveredEl && session.hoveredKind === "placing-move") {
+      const fromIdx = session.slotIndex;
+      const toIdx = session.hoveredIndex;
+      animateDropIntoSlot(session, session.hoveredEl, () => {
+        if (callbacks && callbacks.onDropMovePlaced) {
+          callbacks.onDropMovePlaced(fromIdx, toIdx, false);
+        }
+      });
+      return;
+    }
+
+    if (!cancelled && session.hoveredEl && session.hoveredKind === "placing-swap") {
+      const fromIdx = session.slotIndex;
+      const toIdx = session.hoveredIndex;
+      if (Sound && Sound.playSwap) Sound.playSwap();
+      if (Haptics && Haptics.swap) Haptics.swap();
+      animateDropSwap(session, session.hoveredEl, () => {
+        if (callbacks && callbacks.onDropMovePlaced) {
+          callbacks.onDropMovePlaced(fromIdx, toIdx, true);
+        }
+      });
+      return;
+    }
+
+    if (!cancelled && session.hoveredEl && session.hoveredKind === "unplace") {
+      const fromIdx = session.slotIndex;
+      animateDropIntoSlot(session, session.hoveredEl, () => {
+        if (callbacks && callbacks.onDropUnplace) {
+          callbacks.onDropUnplace(fromIdx);
         }
       });
       return;
