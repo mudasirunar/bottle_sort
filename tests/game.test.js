@@ -82,6 +82,14 @@ test("Version parity and relative-path compliance across index.html, config.js, 
 
   assert.ok(html.includes(`class="brand-badge">v${version}<`), "brand-badge version mismatch in index.html");
   assert.ok(readme.includes(`**Version:** \`${version}\``), "Version mismatch in README.md");
+
+  const changelog = fs.readFileSync(path.join(ROOT, "docs/CHANGELOG.md"), "utf8");
+  const prd = fs.readFileSync(path.join(ROOT, "docs/PRD.md"), "utf8");
+  const arch = fs.readFileSync(path.join(ROOT, "docs/ARCHITECTURE.md"), "utf8");
+
+  assert.ok(changelog.includes(`## [${version}]`), `Missing ## [${version}] entry in docs/CHANGELOG.md`);
+  assert.ok(prd.includes(`**Current Version:** \`${version}\``), `Version mismatch in docs/PRD.md`);
+  assert.ok(arch.includes(`Project File Structure (\`v${version}\`)`), `Version mismatch in docs/ARCHITECTURE.md`);
 });
 
 test("Bottles and difficulty definitions are valid and unique", () => {
