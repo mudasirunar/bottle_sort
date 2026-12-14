@@ -17,6 +17,7 @@ All notable changes to **Bottle Sort** are documented here, aligned with Git rel
 - Added compact landscape viewport breakpoints (`max-height: 640px`, `620px`, `500px`) so the game fits cleanly above the fold inside CrazyGames' 16:9 desktop iframes (`907×510`, `821×462`, `1077×606`, `800×450`).
 - Made **Share Result** portal-compliant (omits external GitHub Pages URL when running on CrazyGames, with reliable clipboard fallback).
 - Fixed a duplicate `<div class="topbar-right">` wrapper in `index.html`.
+- Fixed Cardboard theme 3D crate flip glitch on iOS Safari where mirrored front-face text (`HIDDEN ORDER` / `?`) bled through after winning, and harmonized revealed secret slot styling inside the Cardboard crate.
 - Added `scripts/build-crazygames.sh` to package and validate a clean CrazyGames upload ZIP in `dist/`.
 - Added `docs/AGENTS.md` and `docs/CRAZYGAMES_LISTING.md` and updated all project documentation.
 

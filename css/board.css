@@ -294,6 +294,7 @@
 .crate-face {
   position: absolute;
   inset: 0;
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   border-radius: var(--radius-md);
   padding: 12px 8px;
@@ -308,6 +309,11 @@
 }
 
 .crate-front {
+  transform: rotateX(0deg) translateZ(1px);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  visibility: visible;
+  transition: visibility 0s linear 0.42s;
   background:
     repeating-linear-gradient(
       90deg,
@@ -361,8 +367,15 @@
   margin-top: 2px;
 }
 
+.mystery-crate--revealed .crate-front {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .crate-back {
-  transform: rotateX(180deg);
+  transform: rotateX(180deg) translateZ(1px);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   background: linear-gradient(180deg, #4b2d14, #2e1a0b);
   border: 3px solid var(--crate-light);
   justify-content: flex-start;

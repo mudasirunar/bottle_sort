@@ -199,6 +199,15 @@ body[data-theme="cardboard"] .crate-back {
   border-color: #d6b48c;
 }
 
+body[data-theme="cardboard"] .slots-row--secret .slot {
+  background: rgba(28, 18, 9, 0.42);
+  border: 1px solid rgba(245, 222, 179, 0.28);
+}
+
+body[data-theme="cardboard"] .slots-row--secret .slot__num {
+  color: rgba(245, 222, 179, 0.7);
+}
+
 /* ==================== 3. NEON ARCADE THEME ==================== */
 body[data-theme="neon"] {
   --bg-deep: #070814;
