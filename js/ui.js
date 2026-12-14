@@ -60,7 +60,6 @@ window.BottleSort.UI = (function () {
   }
 
   function syncCrazyGamesGameplay() {
-    if (!CrazyGames) return;
     const state = Game.getState();
     const activelyPlaying =
       isGameScreenActive() &&
@@ -70,9 +69,11 @@ window.BottleSort.UI = (function () {
       state.phase !== "won";
 
     if (activelyPlaying) {
-      CrazyGames.gameplayStart();
+      Game.resumeTimer();
+      if (CrazyGames) CrazyGames.gameplayStart();
     } else {
-      CrazyGames.gameplayStop();
+      Game.pauseTimer();
+      if (CrazyGames) CrazyGames.gameplayStop();
     }
   }
 
