@@ -915,7 +915,7 @@ window.BottleSort.UI = (function () {
         const hintTag = campaignOutcome.hintEarned > 0 ? " · +1 💡 Hint!" : "";
         $("win-best-badge").textContent = `+${campaignOutcome.pointsEarned} pts · Score: ${campaignOutcome.totalScore.toLocaleString()}${hintTag}`;
         $("win-best-badge").classList.remove("hidden");
-        $("btn-play-again").textContent = `Next Level (Lv.${campaignOutcome.nextLevel}) →`;
+        $("btn-play-again").textContent = `Level ${campaignOutcome.nextLevel}`;
         $("btn-win-home").textContent = "Home";
         $("btn-win-home").classList.remove("hidden");
       } else if (state.isDaily && dailyOutcome) {
