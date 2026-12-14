@@ -40,13 +40,14 @@
 }
 
 .difficulty-pill {
-  padding: 7px 14px;
+  padding: 7px 13px;
   border-radius: 999px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--accent);
+  white-space: nowrap;
 }
 
 .hint-btn {
