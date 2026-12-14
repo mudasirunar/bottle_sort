@@ -76,6 +76,32 @@
 
       <p class="screen-intro">Every round generates a brand-new secret arrangement.</p>
       <div id="difficulty-grid" class="difficulty-grid"></div>
+
+      <div id="custom-diff-card" class="custom-diff-card">
+        <div class="custom-diff-top">
+          <div>
+            <span class="diff-card__tag">Custom Crate</span>
+            <h3 class="custom-diff-title">Pick Your Bottle Count</h3>
+          </div>
+          <span id="custom-resume-pill" class="diff-card__resume hidden">▶ Resume</span>
+        </div>
+
+        <div class="custom-stepper">
+          <button id="btn-custom-dec" class="icon-btn icon-btn--sm" type="button" aria-label="Decrease bottle count">−</button>
+          <div class="custom-count-readout">
+            <strong id="custom-count-val">8</strong>
+            <span id="custom-count-meta">Bottles · 3 Hints</span>
+          </div>
+          <button id="btn-custom-inc" class="icon-btn icon-btn--sm" type="button" aria-label="Increase bottle count">+</button>
+        </div>
+
+        <input id="custom-count-slider" class="custom-slider" type="range" min="3" max="10" step="1" value="8" aria-label="Number of bottles (3 to 10)" />
+
+        <div class="custom-diff-footer">
+          <span id="custom-best-text" class="diff-card__best">No record yet</span>
+          <button id="btn-play-custom" class="btn btn--primary btn--sm custom-play-btn" type="button">Play 8 Bottles</button>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== GAME SCREEN ==================== -->
@@ -131,6 +157,7 @@
       </div>
 
       <p id="stage-hint" class="stage-hint">Tap a bottle below, then tap an empty slot on the box.</p>
+      <div id="rotate-tip" class="rotate-tip hidden" role="note">↻ Tip: Rotate phone for a wider board</div>
 
       <!-- Main Board Arena -->
       <main id="board-arena" class="board-arena">
@@ -273,7 +300,7 @@
         <li><strong>Place your bottles:</strong> Click or tap bottles into slots manually, or press <strong>⚡ Auto-Place</strong> to jump straight in.</li>
         <li><strong>Read the clue:</strong> Once all slots are filled, the timer starts and you see how many bottles are in the exact right position.</li>
         <li><strong>Swap &amp; deduce:</strong> Tap any two bottles to swap them. Use <strong>💡 Hint</strong> to lock 1 correct bottle in place (+2 moves).</li>
-        <li><strong>Desktop shortcuts:</strong> Press <strong>1–7</strong> to select/swap slots, <strong>A</strong> for Auto-Place, <strong>H</strong> for Hint, <strong>R</strong> to Restart, and <strong>Esc</strong> to cancel.</li>
+        <li><strong>Desktop shortcuts:</strong> Press <strong>1–9</strong> (and <strong>0</strong> for slot 10) to select/swap slots, <strong>A</strong> for Auto-Place, <strong>H</strong> for Hint, <strong>R</strong> to Restart, and <strong>Esc</strong> to cancel.</li>
       </ol>
     </div>
   </div>

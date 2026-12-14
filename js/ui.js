@@ -23,6 +23,7 @@ window.BottleSort.UI = (function () {
   let isAnimating = false;
   let viewingCompletedDaily = false;
   let toastTimer = null;
+  let customCount = Config.CUSTOM_RANGE.DEFAULT;
 
   function formatTime(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -102,19 +103,19 @@ window.BottleSort.UI = (function () {
     const resumeBtn = $("btn-resume");
     const playBtn = $("btn-play");
 
-    if (savedClassic && Config.DIFFICULTIES[savedClassic.difficultyKey]) {
-      const diff = Config.DIFFICULTIES[savedClassic.difficultyKey];
+    const savedDiff = savedClassic ? Config.resolveDifficulty(savedClassic.difficultyKey) : null;
+    if (savedClassic && savedDiff) {
       resumeBtn.classList.remove("hidden");
-      $("resume-btn-title").textContent = `▶ Resume ${diff.label} (${diff.count} Bottles)`;
+      $("resume-btn-title").textContent = `▶ Resume ${savedDiff.label} (${savedDiff.count} Bottles)`;
       $("resume-btn-sub").textContent =
         savedClassic.phase === "placing"
           ? `Placing bottles · ${savedClassic.tray.length} left`
-          : `${savedClassic.moves} moves · ${savedClassic.correctCount}/${diff.count} correct`;
+          : `${savedClassic.moves} moves · ${savedClassic.correctCount}/${savedDiff.count} correct`;
       $("resume-btn-pill").textContent = formatTime(savedClassic.seconds || 0);
       playBtn.textContent = "New Classic Round";
     } else {
       resumeBtn.classList.add("hidden");
-      const lastDiff = Config.DIFFICULTIES[Storage.getLastDifficulty()] || Config.DIFFICULTIES.medium;
+      const lastDiff = Config.resolveDifficulty(Storage.getLastDifficulty()) || Config.DIFFICULTIES.medium;
       playBtn.textContent = `Play Now · ${lastDiff.label} (${lastDiff.count})`;
     }
 
@@ -194,6 +195,34 @@ window.BottleSort.UI = (function () {
       });
       grid.appendChild(card);
     });
+
+    if (savedClassic && /^custom_(\d+)$/.test(savedClassic.difficultyKey)) {
+      customCount = Config.clampCustomCount(savedClassic.difficultyKey.slice(7));
+    }
+    renderCustomPicker();
+  }
+
+  function renderCustomPicker() {
+    const diff = Config.createCustomDifficulty(customCount);
+    const savedClassic = Session.load(false);
+    const best = Storage.getBestScore(diff.key);
+    const lucky = Storage.getLuckyWins(diff.key);
+    const hasSaved = Boolean(savedClassic && savedClassic.difficultyKey === diff.key);
+
+    $("custom-count-val").textContent = diff.count;
+    $("custom-count-meta").textContent = `Bottles · ${diff.maxHints} ${diff.maxHints === 1 ? "Hint" : "Hints"}`;
+    $("custom-count-slider").value = diff.count;
+    $("btn-custom-dec").disabled = diff.count <= Config.CUSTOM_RANGE.MIN;
+    $("btn-custom-inc").disabled = diff.count >= Config.CUSTOM_RANGE.MAX;
+    $("custom-resume-pill").classList.toggle("hidden", !hasSaved);
+    $("custom-diff-card").classList.toggle("diff-card--active", hasSaved);
+
+    const bestParts = [
+      best ? `Best: ${best.moves} ${best.moves === 1 ? "move" : "moves"}` : "No record yet"
+    ];
+    if (lucky > 0) bestParts.push(`🍀 ${lucky}`);
+    $("custom-best-text").textContent = bestParts.join(" · ");
+    $("btn-play-custom").textContent = hasSaved ? `Resume ${diff.count} Bottles` : `Play ${diff.count} Bottles`;
   }
 
   function updateHintButton(state) {
@@ -208,7 +237,7 @@ window.BottleSort.UI = (function () {
     isAnimating = false;
     viewingCompletedDaily = false;
 
-    if (!isDaily && Config.DIFFICULTIES[difficultyKey]) {
+    if (!isDaily && Config.resolveDifficulty(difficultyKey)) {
       Storage.saveLastDifficulty(difficultyKey);
     }
 
@@ -243,7 +272,10 @@ window.BottleSort.UI = (function () {
     }
 
     History.reset();
-    document.documentElement.style.setProperty("--bottle-count", state.difficulty.count);
+    const count = state.difficulty.count;
+    document.documentElement.style.setProperty("--bottle-count", count);
+    document.documentElement.dataset.bottleDensity = count >= 9 ? "ultra" : count >= 8 ? "dense" : "normal";
+    $("rotate-tip").classList.toggle("hidden", count < 8);
     renderSecretSlots(state);
     renderBoard(state);
     setActiveScreen("screen-game");
@@ -258,6 +290,7 @@ window.BottleSort.UI = (function () {
     if (route.screen !== "game") {
       Game.saveNow();
       Game.stopTimer();
+      document.documentElement.dataset.bottleDensity = "normal";
     }
 
     if (route.screen === "home") {
@@ -696,7 +729,7 @@ window.BottleSort.UI = (function () {
       return;
     }
 
-    const num = Number(e.key);
+    const num = e.key === "0" ? 10 : Number(e.key);
     if (Number.isInteger(num) && num >= 1 && num <= state.difficulty.count) {
       const slotIdx = num - 1;
       if (state.phase === "placing") {
@@ -758,6 +791,32 @@ window.BottleSort.UI = (function () {
       Sound.playClick();
       Haptics.tap();
       Router.navigate({ screen: "home" });
+    });
+
+    $("btn-custom-dec").addEventListener("click", () => {
+      customCount = Config.clampCustomCount(customCount - 1);
+      Sound.playClick();
+      Haptics.tap();
+      renderCustomPicker();
+    });
+
+    $("btn-custom-inc").addEventListener("click", () => {
+      customCount = Config.clampCustomCount(customCount + 1);
+      Sound.playClick();
+      Haptics.tap();
+      renderCustomPicker();
+    });
+
+    $("custom-count-slider").addEventListener("input", (e) => {
+      customCount = Config.clampCustomCount(e.target.value);
+      renderCustomPicker();
+    });
+
+    $("btn-play-custom").addEventListener("click", () => {
+      Sound.playClick();
+      Haptics.tap();
+      Sound.syncMusic();
+      Router.navigate({ screen: "game", difficulty: `custom_${customCount}`, isDaily: false });
     });
 
     $("btn-how-to").addEventListener("click", () => {

@@ -68,7 +68,7 @@ window.BottleSort.Game = (function () {
     const isDaily = Boolean(options.isDaily);
     const diff = isDaily
       ? Config.DIFFICULTIES.hard
-      : Config.DIFFICULTIES[difficultyKey] || Config.DIFFICULTIES.medium;
+      : Config.resolveDifficulty(difficultyKey) || Config.DIFFICULTIES.medium;
     const ids = Bottles.getSubset(diff.count).map((b) => b.id);
 
     let secretOrder;
@@ -112,7 +112,7 @@ window.BottleSort.Game = (function () {
     stopTimer();
     tickCallback = onTick || null;
 
-    const diff = Config.DIFFICULTIES[saved.difficultyKey] || Config.DIFFICULTIES.medium;
+    const diff = Config.resolveDifficulty(saved.difficultyKey) || Config.DIFFICULTIES.medium;
     state = {
       difficulty: diff,
       isDaily: Boolean(saved.isDaily),

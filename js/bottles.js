@@ -91,6 +91,45 @@ window.BottleSort.Bottles = (function () {
           <polygon points="32,48 42,57 32,66 22,57" fill="#fef9c3"/>
           <path d="M20 40v38" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
         </svg>`
+    },
+    {
+      id: "rose",
+      name: "Berry Rose",
+      svg: `
+        <svg class="bottle-svg" viewBox="0 0 64 100" aria-label="Berry Rose">
+          <rect x="25" y="5" width="14" height="9" rx="3" fill="#831843"/>
+          <path d="M27 14h10v16c0 6 10 10 10 22v29a11 11 0 0 1-11 11H28a11 11 0 0 1-11-11V52c0-12 10-16 10-22V14z" fill="#ec4899"/>
+          <path d="M20 52h24v28a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8V52z" fill="#be185d" opacity="0.45"/>
+          <path d="M32 70l-7.5-7a4.8 4.8 0 0 1 7.5-5.8 4.8 4.8 0 0 1 7.5 5.8L32 70z" fill="#fce7f3"/>
+          <path d="M22 48v30" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.48"/>
+        </svg>`
+    },
+    {
+      id: "mint",
+      name: "Arctic Mint",
+      svg: `
+        <svg class="bottle-svg" viewBox="0 0 64 100" aria-label="Arctic Mint">
+          <rect x="22" y="8" width="20" height="8" rx="3" fill="#ccfbf1"/>
+          <rect x="25" y="16" width="14" height="10" fill="#0f766e"/>
+          <rect x="15" y="26" width="34" height="66" rx="8" fill="#14b8a6"/>
+          <rect x="18" y="48" width="28" height="40" rx="5" fill="#0f766e" opacity="0.42"/>
+          <rect x="21" y="49" width="22" height="22" rx="5" fill="#f0fdfa"/>
+          <path d="M32 54v12M26 60h12" stroke="#0d9488" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M20 33v48" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+        </svg>`
+    },
+    {
+      id: "mocha",
+      name: "Dark Espresso",
+      svg: `
+        <svg class="bottle-svg" viewBox="0 0 64 100" aria-label="Dark Espresso">
+          <rect x="22" y="9" width="20" height="8" rx="3" fill="#f59e0b"/>
+          <path d="M24 17h16v10l8 9v46a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10V36l8-9V17z" fill="#334155"/>
+          <path d="M19 46h26v35a7 7 0 0 1-7 7H26a7 7 0 0 1-7-7V46z" fill="#0f172a" opacity="0.55"/>
+          <path d="M16 54l32-8v9l-32 8z" fill="#fbbf24"/>
+          <path d="M16 68l32-8v6l-32 8z" fill="#fde68a" opacity="0.85"/>
+          <path d="M21 38v40" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.32"/>
+        </svg>`
     }
   ];
 
