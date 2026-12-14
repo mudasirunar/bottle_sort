@@ -59,6 +59,8 @@ Welcome! This document gives any AI coding agent or human contributor everything
 | `js/history.js` | Collapsible Move History renderer |
 | `js/ui.js` | DOM controller binding Router, Game, CrazyGames, Sound, Haptics, Effects, & keyboard shortcuts |
 | `scripts/build-crazygames.sh` | Builds clean production ZIP in `dist/` for CrazyGames upload |
+| `tests/game.test.js` | Zero-dependency Node unit & CrazyGames compliance test suite |
+| `.github/workflows/ci.yml` | GitHub Actions CI (syntax, tests, CrazyGames ZIP validation & artifact) |
 | `docs/` | `AGENTS.md`, `ARCHITECTURE.md`, `PRD.md`, `CRAZYGAMES_LISTING.md`, `DEPLOYMENT.md`, `STORE_LISTING.md`, `CHANGELOG.md` |
 
 ---
@@ -76,9 +78,12 @@ Welcome! This document gives any AI coding agent or human contributor everything
 # 1. Syntax-check every JS file
 for f in js/*.js; do node --check "$f"; done
 
-# 2. Run local dev server
+# 2. Run unit & compliance tests (same suite as GitHub Actions CI)
+node --test tests/game.test.js
+
+# 3. Run local dev server
 python3 -m http.server 8000 --bind 0.0.0.0
 
-# 3. Build & verify CrazyGames upload ZIP (outputs to dist/)
+# 4. Build & verify CrazyGames upload ZIP (outputs to dist/)
 bash scripts/build-crazygames.sh
 ```
