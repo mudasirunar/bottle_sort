@@ -731,3 +731,10 @@ body:has(.modal--open) {
   border: 1px solid rgba(245, 158, 11, 0.48);
   color: #fde68a;
 }
+
+.win-daily-note {
+  margin-top: 8px;
+  font-size: 0.83rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}

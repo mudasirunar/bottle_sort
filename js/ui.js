@@ -262,14 +262,16 @@ window.BottleSort.UI = (function () {
     $("win-stars").textContent = isMiracle ? "✦ 🍀 ✦" : "★".repeat(stars) + "☆".repeat(3 - stars);
     $("win-title").textContent = isMiracle ? "Miracle Daily!" : "Daily Solved!";
     $("win-difficulty").textContent = `Daily Challenge · ${Daily.getFormattedDate()} · ${Daily.getDailyCount()} Bottles`;
-    $("win-best-badge").innerHTML = `${FLAME_ICON_SVG}${stats.streak}-Day Streak · Next puzzle tomorrow`;
+    $("win-best-badge").innerHTML = `${FLAME_ICON_SVG}${stats.streak}-Day Streak`;
     $("win-best-badge").classList.add("best-badge--streak");
     $("win-best-badge").classList.remove("hidden");
+    $("win-daily-note").textContent = "You've already played today's Daily Challenge. Come back tomorrow for a new one!";
+    $("win-daily-note").classList.remove("hidden");
     $("win-moves").textContent = isMiracle ? "1st Try!" : moves;
     $("win-time").textContent = formatTime(seconds);
-    $("btn-play-again").textContent = "Play Campaign";
-    $("btn-win-home").textContent = "Home";
-    $("btn-win-home").classList.remove("hidden");
+    $("btn-play-again").classList.add("hidden");
+    $("btn-win-home").textContent = "OK";
+    $("btn-win-home").className = "btn btn--primary";
     openModal("modal-win");
   }
 
@@ -936,6 +938,9 @@ window.BottleSort.UI = (function () {
       }
 
       $("win-best-badge").classList.remove("best-badge--streak");
+      $("win-daily-note").classList.add("hidden");
+      $("btn-play-again").classList.remove("hidden");
+      $("btn-win-home").className = "btn btn--secondary";
       if (state.mode === "campaign" && campaignOutcome) {
         $("win-difficulty").textContent = state.isVault
           ? `${state.campaignSpec.mascotName} Defeated · ${state.difficulty.count} Bottles`
@@ -1276,11 +1281,11 @@ window.BottleSort.UI = (function () {
     $("btn-play-again").addEventListener("click", () => {
       Sound.playClick();
       Haptics.tap();
-      closeModal("modal-win");
+      const wasCompletedDaily = viewingCompletedDaily;
       const state = Game.getState();
+      closeModal("modal-win");
       const proceed = () => {
-        if (viewingCompletedDaily || (state && state.isDaily)) {
-          viewingCompletedDaily = false;
+        if (wasCompletedDaily || (state && state.isDaily)) {
           Router.navigate({ screen: "game", mode: "campaign", isDaily: false });
         } else if (state && state.mode === "campaign") {
           mountGame(null, { mode: "campaign", forceFresh: true });
@@ -1300,11 +1305,12 @@ window.BottleSort.UI = (function () {
     $("btn-win-home").addEventListener("click", () => {
       Sound.playClick();
       Haptics.tap();
+      const wasCompletedDaily = viewingCompletedDaily;
       const state = Game.getState();
-      const wasDaily = viewingCompletedDaily || Boolean(state && state.isDaily);
+      const wasDaily = Boolean(state && state.isDaily);
       const wasCampaign = Boolean(state && state.mode === "campaign");
-      viewingCompletedDaily = false;
       closeModal("modal-win");
+      if (wasCompletedDaily) return;
       Router.navigate({ screen: wasCampaign || wasDaily ? "home" : "difficulty" });
     });
 
