@@ -358,6 +358,28 @@ body[data-theme="neon"] .bolt-icon {
   filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.5));
 }
 
+body[data-theme="neon"] .difficulty-pill--vault {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.26), rgba(56, 189, 248, 0.2));
+  border-color: rgba(192, 132, 252, 0.7);
+  color: #e0f2fe;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.3);
+}
+
+body[data-theme="neon"] .modal-card--fail {
+  background: linear-gradient(170deg, #251338, #0e1026 62%);
+  border-color: rgba(244, 63, 94, 0.6);
+}
+
+body[data-theme="neon"] .fail-badge {
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #fda4af;
+}
+
+body[data-theme="neon"] .fail-note {
+  color: #c4b5fd;
+}
+
 /* Consistent Green Border + Fill for Hint-Locked & Winning Slots across ALL Themes */
 body[data-theme] .slot.slot--locked,
 body[data-theme] .slot.slot--matched {
