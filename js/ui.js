@@ -893,6 +893,14 @@ window.BottleSort.UI = (function () {
       Router.navigate(state && state.isDaily ? { screen: "home" } : { screen: "difficulty" });
     });
 
+    $("btn-game-home-direct").addEventListener("click", () => {
+      Sound.playClick();
+      Haptics.tap();
+      Game.saveNow();
+      Game.stopTimer();
+      Router.navigate({ screen: "home" });
+    });
+
     $("btn-game-restart").addEventListener("click", () => {
       Sound.playClick();
       Haptics.tap();

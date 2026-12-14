@@ -32,6 +32,7 @@
   margin-bottom: 12px;
 }
 
+.topbar-left,
 .topbar-right {
   display: flex;
   align-items: center;
@@ -723,5 +724,22 @@
   html[data-bottle-density="ultra"] .tray-slot {
     width: 48px;
     height: 74px;
+  }
+}
+@media (max-width: 420px) {
+  .topbar-left,
+  .topbar-right {
+    gap: 5px;
+  }
+
+  .game-topbar .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .difficulty-pill {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    white-space: nowrap;
   }
 }
