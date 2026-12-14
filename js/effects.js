@@ -302,12 +302,129 @@ window.BottleSort.Effects = (function () {
     }, kind === "warmer" ? 900 : 740);
   }
 
+  let hintRewardCleanup = null;
+
+  function cancelHintReward() {
+    if (typeof hintRewardCleanup === "function") {
+      hintRewardCleanup();
+      hintRewardCleanup = null;
+    }
+  }
+
+  function animateHintReward(fromEl, toEl, countEl, fromCount, toCount, onImpact) {
+    cancelHintReward();
+    if (!fromEl || !toEl) return;
+
+    const fromRect = fromEl.getBoundingClientRect();
+    const toRect = toEl.getBoundingClientRect();
+    if (!fromRect.width || !toRect.width) return;
+
+    if (countEl) countEl.textContent = String(fromCount);
+    toEl.classList.add("hint-btn--spotlight");
+
+    const bulbSvg =
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M9 18h6" fill="none"/>' +
+      '<path d="M10 22h4" fill="none"/>' +
+      '<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>' +
+      "</svg>";
+
+    const orb = document.createElement("div");
+    orb.className = "hint-fly-orb";
+    orb.innerHTML = bulbSvg;
+    document.body.appendChild(orb);
+
+    const startX = fromRect.left + fromRect.width / 2;
+    const startY = fromRect.top + fromRect.height / 2;
+    const endX = toRect.left + toRect.width / 2;
+    const endY = toRect.top + toRect.height / 2;
+
+    // Gentle outward curve so the bulb glides gracefully up to the top-right Hint Bank
+    const ctrlX = Math.max(startX, endX) + Math.min(44, window.innerWidth * 0.08);
+    const ctrlY = (startY + endY) * 0.48 - 22;
+
+    const duration = 760;
+    let rafId = null;
+    let settleTimer = null;
+    let startTime = null;
+    let lastTrailTime = 0;
+    const trails = [];
+
+    function cleanup() {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (settleTimer) clearTimeout(settleTimer);
+      orb.remove();
+      trails.forEach((t) => t.remove());
+      toEl.classList.remove("hint-btn--spotlight", "hint-btn--merge");
+      if (countEl) countEl.classList.remove("hint-badge--bump");
+    }
+
+    hintRewardCleanup = cleanup;
+
+    function spawnTrail(x, y) {
+      const dot = document.createElement("span");
+      dot.className = "hint-fly-trail";
+      dot.style.left = `${x}px`;
+      dot.style.top = `${y}px`;
+      document.body.appendChild(dot);
+      trails.push(dot);
+      setTimeout(() => dot.remove(), 420);
+    }
+
+    function step(now) {
+      if (!startTime) startTime = now;
+      const rawT = Math.min(1, (now - startTime) / duration);
+      // Smooth ease-in-out cubic
+      const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+
+      const inv = 1 - t;
+      const x = inv * inv * startX + 2 * inv * t * ctrlX + t * t * endX;
+      const y = inv * inv * startY + 2 * inv * t * ctrlY + t * t * endY;
+      const scale = 0.85 + Math.sin(rawT * Math.PI) * 0.35 - rawT * 0.12;
+
+      orb.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+      orb.style.opacity = rawT > 0.88 ? String(Math.max(0, (1 - rawT) / 0.12)) : "1";
+
+      if (now - lastTrailTime > 70 && rawT > 0.06 && rawT < 0.9) {
+        lastTrailTime = now;
+        spawnTrail(x, y);
+      }
+
+      if (rawT < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        orb.remove();
+        toEl.classList.remove("hint-btn--merge");
+        void toEl.offsetWidth;
+        toEl.classList.add("hint-btn--merge");
+        if (countEl) {
+          countEl.textContent = String(toCount);
+          countEl.classList.remove("hint-badge--bump");
+          void countEl.offsetWidth;
+          countEl.classList.add("hint-badge--bump");
+        }
+        launchWarmerSparkles(toEl, 2);
+        if (typeof onImpact === "function") onImpact();
+
+        settleTimer = setTimeout(() => {
+          toEl.classList.remove("hint-btn--spotlight", "hint-btn--merge");
+          if (countEl) countEl.classList.remove("hint-badge--bump");
+          hintRewardCleanup = null;
+        }, 720);
+      }
+    }
+
+    rafId = requestAnimationFrame(step);
+  }
+
   return {
     animateSwap,
     animateAutoPlace,
     pulseHud,
     launchWarmerSparkles,
     animateCrateFeedback,
+    animateHintReward,
+    cancelHintReward,
     launchConfetti,
     launchMiracleCelebration
   };

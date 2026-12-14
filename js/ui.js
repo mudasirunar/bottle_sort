@@ -27,6 +27,9 @@ window.BottleSort.UI = (function () {
   let viewingCompletedDaily = false;
   let toastTimer = null;
   let customCount = Config.CUSTOM_RANGE.DEFAULT;
+  const HINT_BULB_SVG =
+    '<svg class="win-hint-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6" fill="none"/><path d="M10 22h4" fill="none"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>';
+
   const BOTTLE_ICON_SVG =
     '<svg class="pill-bottle-icon" width="13" height="15" viewBox="0 0 18 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h4v3.5l2.5 3.2A3 3 0 0 1 14 10.6V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9.4a3 3 0 0 1 .5-1.9L7 5.5V2z" fill="currentColor" fill-opacity="0.22"/><path d="M6.5 2h5"/><line x1="4.5" y1="14" x2="13.5" y2="14" stroke-opacity="0.7"/></svg>';
 
@@ -97,11 +100,17 @@ window.BottleSort.UI = (function () {
   }
 
   function closeModal(id) {
+    if (id === "modal-win" && Effects && Effects.cancelHintReward) {
+      Effects.cancelHintReward();
+    }
     $(id).classList.remove("modal--open");
     syncCrazyGamesGameplay();
   }
 
   function closeAllModals() {
+    if (Effects && Effects.cancelHintReward) {
+      Effects.cancelHintReward();
+    }
     document.querySelectorAll(".modal.modal--open").forEach((m) => m.classList.remove("modal--open"));
     syncCrazyGamesGameplay();
   }
@@ -918,8 +927,13 @@ window.BottleSort.UI = (function () {
         $("win-difficulty").textContent = state.isVault
           ? `${state.campaignSpec.mascotName} Defeated · ${state.difficulty.count} Bottles`
           : `${state.campaignSpec.tierLabel} · ${state.difficulty.count} Bottles`;
-        $("win-best-badge").textContent = "+1 💡 Hint!";
-        $("win-best-badge").classList.toggle("hidden", campaignOutcome.hintEarned <= 0);
+        if (campaignOutcome.hintEarned > 0) {
+          $("win-best-badge").innerHTML = `${HINT_BULB_SVG}+${campaignOutcome.hintEarned} Hint Earned`;
+          $("win-best-badge").classList.remove("hidden");
+        } else {
+          $("win-best-badge").textContent = "";
+          $("win-best-badge").classList.add("hidden");
+        }
         $("btn-play-again").textContent = `Level ${campaignOutcome.nextLevel}`;
         $("btn-win-home").textContent = "Home";
         $("btn-win-home").classList.remove("hidden");
@@ -949,6 +963,31 @@ window.BottleSort.UI = (function () {
       $("win-moves").textContent = isFirstTryWin ? "1st Try!" : state.moves;
       $("win-time").textContent = formatTime(state.seconds);
       openModal("modal-win");
+
+      if (
+        state.mode === "campaign" &&
+        campaignOutcome &&
+        campaignOutcome.hintEarned > 0 &&
+        Effects &&
+        Effects.animateHintReward
+      ) {
+        const preCount = Math.max(0, campaignOutcome.hintsLeft - campaignOutcome.hintEarned);
+        const postCount = campaignOutcome.hintsLeft;
+        setTimeout(() => {
+          if (!$("modal-win").classList.contains("modal--open")) return;
+          Effects.animateHintReward(
+            $("win-best-badge"),
+            $("btn-hint"),
+            $("hint-count"),
+            preCount,
+            postCount,
+            () => {
+              if (Sound.playHintEarned) Sound.playHintEarned();
+              Haptics.hint();
+            }
+          );
+        }, 260);
+      }
     }, isFirstTryWin ? 1550 : state.isVault ? 1450 : 1250);
   }
 

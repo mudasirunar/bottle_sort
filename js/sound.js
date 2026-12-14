@@ -150,6 +150,13 @@ window.BottleSort.Sound = (function () {
     fall.forEach((n, i) => tone(n, 0.09, "triangle", 0.09, i * 0.065));
   }
 
+  function playHintEarned() {
+    // Crisp crystalline merge chime when +1 Hint lands in the Hint Bank
+    tone(783.99, 0.14, "sine", 0.12, 0);
+    tone(1046.5, 0.18, "triangle", 0.13, 0.07);
+    tone(1567.98, 0.28, "sine", 0.11, 0.14);
+  }
+
   function playMiracleWin() {
     const arpeggio = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0];
     arpeggio.forEach((n, i) => tone(n, 0.36, "triangle", 0.16, i * 0.09));
@@ -227,6 +234,7 @@ window.BottleSort.Sound = (function () {
     playVaultIntro,
     playVaultFail,
     playVaultDefeat,
+    playHintEarned,
     startMusic,
     stopMusic,
     syncMusic,
