@@ -112,7 +112,7 @@ window.BottleSort.UI = (function () {
           ? `Placing bottles · ${savedClassic.tray.length} left`
           : `${savedClassic.moves} moves · ${savedClassic.correctCount}/${savedDiff.count} correct`;
       $("resume-btn-pill").textContent = formatTime(savedClassic.seconds || 0);
-      playBtn.textContent = "New Classic Round";
+      playBtn.textContent = "Choose Difficulty";
     } else {
       resumeBtn.classList.add("hidden");
       const lastDiff = Config.resolveDifficulty(Storage.getLastDifficulty()) || Config.DIFFICULTIES.medium;
@@ -760,16 +760,17 @@ window.BottleSort.UI = (function () {
       if (saved) Router.navigate({ screen: "game", difficulty: saved.difficultyKey, isDaily: false });
     });
 
-    // 1-click into gameplay (satisfies CrazyGames 1-click Full Launch rule)
+    // 1-click into gameplay for new players; opens Select Difficulty when Resume is already shown
     $("btn-play").addEventListener("click", () => {
       Sound.playClick();
       Haptics.tap();
-      Sound.syncMusic();
       const savedClassic = Session.load(false);
-      const targetDiff = Storage.getLastDifficulty();
       if (savedClassic) {
-        Session.clear(false);
+        Router.navigate({ screen: "difficulty" });
+        return;
       }
+      Sound.syncMusic();
+      const targetDiff = Storage.getLastDifficulty();
       Router.navigate({ screen: "game", difficulty: targetDiff, isDaily: false });
     });
 
