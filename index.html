@@ -14,12 +14,12 @@
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 
   <!-- Modular Styles -->
-  <link rel="stylesheet" href="./css/base.css?v=0.4.0" />
-  <link rel="stylesheet" href="./css/screens.css?v=0.4.0" />
-  <link rel="stylesheet" href="./css/board.css?v=0.4.0" />
-  <link rel="stylesheet" href="./css/animations.css?v=0.4.0" />
-  <link rel="stylesheet" href="./css/history.css?v=0.4.0" />
-  <link rel="stylesheet" href="./css/themes.css?v=0.4.0" />
+  <link rel="stylesheet" href="./css/base.css?v=0.5.0" />
+  <link rel="stylesheet" href="./css/screens.css?v=0.5.0" />
+  <link rel="stylesheet" href="./css/board.css?v=0.5.0" />
+  <link rel="stylesheet" href="./css/animations.css?v=0.5.0" />
+  <link rel="stylesheet" href="./css/history.css?v=0.5.0" />
+  <link rel="stylesheet" href="./css/themes.css?v=0.5.0" />
 </head>
 <body data-theme="wood">
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -28,7 +28,7 @@
     <!-- ==================== HOME SCREEN ==================== -->
     <section id="screen-home" class="screen screen--active" aria-label="Home">
       <div class="home-card">
-        <div class="brand-badge">v0.4.0</div>
+        <div class="brand-badge">v0.5.0</div>
         <h1 class="game-title">Bottle Sort</h1>
         <p class="game-subtitle">Crack the hidden order inside the mystery box.</p>
 
@@ -76,16 +76,50 @@
 
       <p class="screen-intro">Every round generates a brand-new secret arrangement.</p>
       <div id="difficulty-grid" class="difficulty-grid"></div>
+
+      <div id="custom-diff-card" class="custom-diff-card">
+        <div class="custom-diff-top">
+          <div>
+            <span class="diff-card__tag">Custom Crate</span>
+            <h3 class="custom-diff-title">Pick Your Bottle Count</h3>
+          </div>
+          <span id="custom-resume-pill" class="diff-card__resume hidden">▶ Resume</span>
+        </div>
+
+        <div class="custom-stepper">
+          <button id="btn-custom-dec" class="icon-btn icon-btn--sm" type="button" aria-label="Decrease bottle count">−</button>
+          <div class="custom-count-readout">
+            <strong id="custom-count-val">8</strong>
+            <span id="custom-count-meta">Bottles · 3 Hints</span>
+          </div>
+          <button id="btn-custom-inc" class="icon-btn icon-btn--sm" type="button" aria-label="Increase bottle count">+</button>
+        </div>
+
+        <input id="custom-count-slider" class="custom-slider" type="range" min="3" max="10" step="1" value="8" aria-label="Number of bottles (3 to 10)" />
+
+        <div class="custom-diff-footer">
+          <span id="custom-best-text" class="diff-card__best">No record yet</span>
+          <button id="btn-play-custom" class="btn btn--primary btn--sm custom-play-btn" type="button">Play 8 Bottles</button>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== GAME SCREEN ==================== -->
     <section id="screen-game" class="screen" aria-label="Game Board">
       <header class="game-topbar">
-        <button id="btn-game-home" class="icon-btn" type="button" aria-label="Back to Menu">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
+        <div class="topbar-left">
+          <button id="btn-game-home" class="icon-btn" type="button" aria-label="Back to Levels" title="Back">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <button id="btn-game-home-direct" class="icon-btn" type="button" aria-label="Go to Home" title="Home">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+            </svg>
+          </button>
+        </div>
         <div id="hud-difficulty" class="difficulty-pill">Medium · 5</div>
         <div class="topbar-right">
           <button id="btn-hint" class="icon-btn hint-btn" type="button" aria-label="Use Hint (+2 moves)" title="Lock 1 correct bottle (+2 moves) [H]" disabled>
@@ -131,6 +165,7 @@
       </div>
 
       <p id="stage-hint" class="stage-hint">Tap a bottle below, then tap an empty slot on the box.</p>
+      <div id="rotate-tip" class="rotate-tip hidden" role="note">↻ Tip: Rotate phone for a wider board</div>
 
       <!-- Main Board Arena -->
       <main id="board-arena" class="board-arena">
@@ -273,7 +308,8 @@
         <li><strong>Place your bottles:</strong> Click or tap bottles into slots manually, or press <strong>⚡ Auto-Place</strong> to jump straight in.</li>
         <li><strong>Read the clue:</strong> Once all slots are filled, the timer starts and you see how many bottles are in the exact right position.</li>
         <li><strong>Swap &amp; deduce:</strong> Tap any two bottles to swap them. Use <strong>💡 Hint</strong> to lock 1 correct bottle in place (+2 moves).</li>
-        <li><strong>Desktop shortcuts:</strong> Press <strong>1–7</strong> to select/swap slots, <strong>A</strong> for Auto-Place, <strong>H</strong> for Hint, <strong>R</strong> to Restart, and <strong>Esc</strong> to cancel.</li>
+        <li><strong>Auto-Save:</strong> Leave or refresh anytime—your board, moves, history, and timer stay saved automatically!</li>
+        <li id="howto-keyboard-item" class="howto-desktop-only"><strong>Keyboard shortcuts:</strong> Press <strong>1–9</strong> (and <strong>0</strong> for slot 10) to select/swap slots, <strong>A</strong> for Auto-Place, <strong>H</strong> for Hint, <strong>R</strong> to Restart, and <strong>Esc</strong> to cancel.</li>
       </ol>
     </div>
   </div>
@@ -308,18 +344,18 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Modular Scripts (in dependency order) -->
-  <script src="./js/config.js?v=0.4.0" defer></script>
-  <script src="./js/crazygames.js?v=0.4.0" defer></script>
-  <script src="./js/storage.js?v=0.4.0" defer></script>
-  <script src="./js/haptics.js?v=0.4.0" defer></script>
-  <script src="./js/bottles.js?v=0.4.0" defer></script>
-  <script src="./js/sound.js?v=0.4.0" defer></script>
-  <script src="./js/daily.js?v=0.4.0" defer></script>
-  <script src="./js/session.js?v=0.4.0" defer></script>
-  <script src="./js/router.js?v=0.4.0" defer></script>
-  <script src="./js/game.js?v=0.4.0" defer></script>
-  <script src="./js/effects.js?v=0.4.0" defer></script>
-  <script src="./js/history.js?v=0.4.0" defer></script>
-  <script src="./js/ui.js?v=0.4.0" defer></script>
+  <script src="./js/config.js?v=0.5.0" defer></script>
+  <script src="./js/crazygames.js?v=0.5.0" defer></script>
+  <script src="./js/storage.js?v=0.5.0" defer></script>
+  <script src="./js/haptics.js?v=0.5.0" defer></script>
+  <script src="./js/bottles.js?v=0.5.0" defer></script>
+  <script src="./js/sound.js?v=0.5.0" defer></script>
+  <script src="./js/daily.js?v=0.5.0" defer></script>
+  <script src="./js/session.js?v=0.5.0" defer></script>
+  <script src="./js/router.js?v=0.5.0" defer></script>
+  <script src="./js/game.js?v=0.5.0" defer></script>
+  <script src="./js/effects.js?v=0.5.0" defer></script>
+  <script src="./js/history.js?v=0.5.0" defer></script>
+  <script src="./js/ui.js?v=0.5.0" defer></script>
 </body>
 </html>

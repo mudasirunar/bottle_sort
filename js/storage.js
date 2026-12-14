@@ -1,7 +1,7 @@
 window.BottleSort = window.BottleSort || {};
 
 window.BottleSort.Storage = (function () {
-  const { STORAGE_KEYS, DEFAULT_SETTINGS, DIFFICULTIES } = window.BottleSort.Config;
+  const { STORAGE_KEYS, DEFAULT_SETTINGS, resolveDifficulty } = window.BottleSort.Config;
   const LUCKY_KEY = "bottle_sort_lucky_wins_v1";
 
   function getSettings() {
@@ -80,14 +80,14 @@ window.BottleSort.Storage = (function () {
   function getLastDifficulty() {
     try {
       const key = localStorage.getItem(STORAGE_KEYS.LAST_DIFFICULTY);
-      return key && DIFFICULTIES[key] ? key : "medium";
+      return key && resolveDifficulty(key) ? key : "medium";
     } catch {
       return "medium";
     }
   }
 
   function saveLastDifficulty(difficultyKey) {
-    if (!DIFFICULTIES[difficultyKey]) return;
+    if (!resolveDifficulty(difficultyKey)) return;
     try {
       localStorage.setItem(STORAGE_KEYS.LAST_DIFFICULTY, difficultyKey);
     } catch {

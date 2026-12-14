@@ -45,7 +45,7 @@ Welcome! This document gives any AI coding agent or human contributor everything
 | `css/animations.css` | Bottle float/drop, swap ghost glide, HUD pulse, Miracle glow |
 | `css/history.css` | 3-breakpoint responsive Move History strip |
 | `css/themes.css` | Wood Tabletop, Cardboard Studio (light), Neon Arcade themes |
-| `js/config.js` | Version (`0.4.0`), difficulty curves, star thresholds, `CRAZYGAMES.ENABLE_ADS` flag |
+| `js/config.js` | Version (`0.5.0`), difficulty curves, star thresholds, `CRAZYGAMES.ENABLE_ADS` flag |
 | `js/crazygames.js` | Safe CrazyGames SDK v3 adapter (`init`, lifecycle, mute sync, device type, ad hooks) |
 | `js/storage.js` | `localStorage` wrapper for settings, best scores, lucky wins, last difficulty |
 | `js/haptics.js` | Smart vibration patterns (prefers CrazyGames `systemInfo.device.type` over raw touch checks) |

@@ -230,3 +230,49 @@ test("CrazyGames SDK adapter degrades gracefully when SDK is absent", async () =
   });
   assert.equal(called, true);
 });
+
+test("10-bottle palette and Custom Mode (3-10 bottles) work end-to-end", () => {
+  const { Config, Bottles, Router, Game } = createBrowserSandbox().BottleSort;
+
+  assert.equal(Bottles.LIST.length, 10);
+  const allIds = new Set(Bottles.LIST.map((b) => b.id));
+  assert.equal(allIds.size, 10);
+
+  // Router & Config resolution for Custom Mode
+  assert.deepEqual({ ...Router.parseHash("#/play/custom/10") }, {
+    screen: "game",
+    difficulty: "custom_10",
+    isDaily: false
+  });
+  assert.deepEqual({ ...Router.parseHash("#/play/custom/99") }, { screen: "home" });
+
+  const diff10 = Config.resolveDifficulty("custom_10");
+  assert.equal(diff10.count, 10);
+  assert.equal(diff10.maxHints, 3);
+  assert.equal(Config.resolveDifficulty("custom_2"), null);
+  assert.equal(Config.resolveDifficulty("custom_11"), null);
+
+  // Full 10-bottle Custom round
+  const state = Game.startRound("custom_10", null, { isDaily: false });
+  assert.equal(state.secretOrder.length, 10);
+  assert.equal(state.tray.length, 10);
+
+  const placed = Game.autoPlaceRemaining();
+  assert.ok(placed);
+  assert.ok(placed.correctCount <= 2, `10-bottle Auto-Place should cap at <= 2 matches, got ${placed.correctCount}`);
+
+  while (state.phase === "swapping") {
+    let swapped = false;
+    for (let i = 0; i < state.secretOrder.length; i++) {
+      if (state.slots[i] !== state.secretOrder[i]) {
+        const j = state.slots.indexOf(state.secretOrder[i]);
+        Game.swapSlots(i, j);
+        swapped = true;
+        break;
+      }
+    }
+    if (!swapped) break;
+  }
+  assert.equal(state.phase, "won");
+  Game.stopTimer();
+});

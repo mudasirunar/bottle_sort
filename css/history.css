@@ -195,3 +195,24 @@
     height: 44px;
   }
 }
+
+/* Compact miniature bottles in Move History for 8–10 bottle boards */
+html[data-bottle-density="dense"] .history-bottles,
+html[data-bottle-density="ultra"] .history-bottles {
+  gap: 2px;
+}
+
+html[data-bottle-density="dense"] .history-bottle,
+html[data-bottle-density="ultra"] .history-bottle {
+  min-width: 14px;
+  height: 34px;
+  padding: 1px;
+}
+
+@media (min-width: 1280px) {
+  html[data-bottle-density="dense"] #history-panel,
+  html[data-bottle-density="ultra"] #history-panel {
+    left: calc(50% + 378px);
+    width: clamp(280px, calc(50vw - 396px), 380px);
+  }
+}
