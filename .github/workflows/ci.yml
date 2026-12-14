@@ -1,0 +1,52 @@
+name: CI — Tests & CrazyGames Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Syntax, Unit Tests & CrazyGames Bundle
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: JS syntax check
+        run: |
+          for f in js/*.js; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+
+      - name: Run unit & compliance tests
+        run: node --test tests/game.test.js
+
+      - name: Build & validate CrazyGames ZIP
+        run: |
+          bash scripts/build-crazygames.sh
+          ZIP_FILE="$(ls dist/bottle-sort-crazygames-*.zip | head -n 1)"
+          SIZE_BYTES="$(wc -c < "$ZIP_FILE")"
+          MAX_BYTES=$((20 * 1024 * 1024))
+          if [ "$SIZE_BYTES" -gt "$MAX_BYTES" ]; then
+            echo "ERROR: ZIP exceeds CrazyGames 20MB mobile homepage limit ($SIZE_BYTES bytes)" >&2
+            exit 1
+          fi
+
+      - name: Upload CrazyGames ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bottle-sort-crazygames-zip
+          path: dist/bottle-sort-crazygames-*.zip
+          retention-days: 14

@@ -1,0 +1,224 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const ROOT = path.resolve(__dirname, "..");
+
+function createBrowserSandbox() {
+  const store = new Map();
+  const localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+    clear: () => store.clear()
+  };
+
+  const sandbox = {
+    console,
+    Math,
+    Date,
+    JSON,
+    Number,
+    String,
+    Boolean,
+    Array,
+    Object,
+    Set,
+    Map,
+    Infinity,
+    setInterval,
+    clearInterval,
+    setTimeout,
+    clearTimeout,
+    localStorage,
+    window: null,
+    navigator: {}
+  };
+  sandbox.window = sandbox;
+  sandbox.window.location = { hash: "#/", replace: () => {} };
+  sandbox.window.history = { replaceState: () => {} };
+  sandbox.window.addEventListener = () => {};
+
+  vm.createContext(sandbox);
+
+  const loadOrder = [
+    "js/config.js",
+    "js/crazygames.js",
+    "js/storage.js",
+    "js/bottles.js",
+    "js/daily.js",
+    "js/session.js",
+    "js/router.js",
+    "js/game.js"
+  ];
+
+  for (const rel of loadOrder) {
+    const code = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    vm.runInContext(code, sandbox, { filename: rel });
+  }
+
+  return sandbox;
+}
+
+test("Version parity and relative-path compliance across index.html, config.js, and README.md", () => {
+  const sandbox = createBrowserSandbox();
+  const version = sandbox.BottleSort.Config.VERSION;
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+
+  // No root-relative asset paths (CrazyGames requirement)
+  assert.equal(/(href|src)="\//.test(html), false, "index.html must not contain root-relative (/) paths");
+
+  // All ?v= query strings match Config.VERSION
+  const versions = [...html.matchAll(/\?v=(\d+\.\d+\.\d+)/g)].map((m) => m[1]);
+  assert.ok(versions.length >= 18, "Expected cache-busted CSS/JS tags in index.html");
+  for (const v of versions) {
+    assert.equal(v, version, `Mismatched ?v=${v} in index.html (expected ${version})`);
+  }
+
+  assert.ok(html.includes(`class="brand-badge">v${version}<`), "brand-badge version mismatch in index.html");
+  assert.ok(readme.includes(`**Version:** \`${version}\``), "Version mismatch in README.md");
+});
+
+test("Bottles and difficulty definitions are valid and unique", () => {
+  const { Config, Bottles } = createBrowserSandbox().BottleSort;
+  for (const diff of Object.values(Config.DIFFICULTIES)) {
+    const subset = Bottles.getSubset(diff.count);
+    assert.equal(subset.length, diff.count);
+    const ids = new Set(subset.map((b) => b.id));
+    assert.equal(ids.size, diff.count);
+  }
+});
+
+test("Daily Challenge PRNG is deterministic and tray never matches secret order", () => {
+  const { Bottles, Daily } = createBrowserSandbox().BottleSort;
+  const ids = Bottles.getSubset(6).map((b) => b.id);
+
+  const orderA = Daily.getDailyOrder(ids);
+  const orderB = Daily.getDailyOrder(ids);
+  assert.deepEqual(orderA, orderB);
+  assert.equal(orderA.length, 6);
+
+  const tray = Daily.getDailyTray(ids, orderA);
+  assert.equal(tray.length, 6);
+  assert.notDeepEqual(tray, orderA);
+});
+
+test("Auto-Place preserves manual placements and enforces <= 25% match cap", () => {
+  const { Game } = createBrowserSandbox().BottleSort;
+
+  for (let trial = 0; trial < 25; trial++) {
+    const state = Game.startRound("hard", null, { isDaily: false });
+    const firstBottle = state.tray[0];
+    Game.placeBottle(firstBottle, 0);
+
+    const res = Game.autoPlaceRemaining();
+    assert.ok(res);
+    assert.equal(state.slots[0], firstBottle, "Manual placement at slot 0 must be preserved");
+    assert.equal(state.tray.length, 0);
+
+    // If manual slot 0 wasn't already exceeding 25%, cap should hold
+    const maxAllowed = Math.floor(state.difficulty.count * 0.25);
+    assert.ok(
+      res.correctCount <= Math.max(maxAllowed, 1),
+      `Expected <= ${Math.max(maxAllowed, 1)} matches, got ${res.correctCount}`
+    );
+    Game.stopTimer();
+  }
+});
+
+test("Swap, Hint lock-in (+2 moves), locked slot protection, and Win transition", () => {
+  const { Game, Session } = createBrowserSandbox().BottleSort;
+  const state = Game.startRound("easy", null, { isDaily: false });
+
+  // Place all bottles via autoPlaceRemaining
+  const placed = Game.autoPlaceRemaining();
+  assert.ok(placed);
+
+  if (state.phase === "swapping") {
+    const movesBefore = state.moves;
+    const swapRes = Game.swapSlots(0, 1);
+    assert.ok(swapRes);
+    assert.equal(state.moves, movesBefore + 1);
+  }
+
+  // If still swapping, test Hint lock-in
+  if (state.phase === "swapping") {
+    const pair = Game.getHintPair();
+    assert.ok(pair);
+    const movesBeforeHint = state.moves;
+    const hintRes = Game.applyHint(pair.targetIdx, pair.sourceIdx);
+    assert.ok(hintRes);
+    assert.equal(state.moves, movesBeforeHint + 2);
+    assert.ok(state.lockedSlots.includes(pair.targetIdx));
+
+    // Attempting to swap a locked slot must return null
+    const otherIdx = (pair.targetIdx + 1) % state.difficulty.count;
+    assert.equal(Game.swapSlots(pair.targetIdx, otherIdx), null);
+  }
+
+  // Solve remaining bottles to verify win transition
+  while (state.phase === "swapping") {
+    let swapped = false;
+    for (let i = 0; i < state.secretOrder.length; i++) {
+      if (state.slots[i] !== state.secretOrder[i]) {
+        const j = state.slots.indexOf(state.secretOrder[i]);
+        Game.swapSlots(i, j);
+        swapped = true;
+        break;
+      }
+    }
+    if (!swapped) break;
+  }
+
+  assert.equal(state.phase, "won");
+  assert.equal(Session.load(false), null, "Active session should be cleared upon winning");
+  Game.stopTimer();
+});
+
+test("Timer pauseTimer and resumeTimer behave safely across phases", () => {
+  const { Game } = createBrowserSandbox().BottleSort;
+  const state = Game.startRound("medium", null, { isDaily: false });
+
+  // Placing phase: resumeTimer should be a safe no-op
+  Game.resumeTimer();
+  Game.pauseTimer();
+  assert.equal(state.seconds, 0);
+
+  Game.autoPlaceRemaining();
+  Game.pauseTimer();
+  Game.resumeTimer();
+  Game.stopTimer();
+});
+
+test("Router parses all valid routes and falls back to home", () => {
+  const { Router } = createBrowserSandbox().BottleSort;
+  const parse = (h) => ({ ...Router.parseHash(h) });
+  assert.deepEqual(parse("#/"), { screen: "home" });
+  assert.deepEqual(parse("#/levels"), { screen: "difficulty" });
+  assert.deepEqual(parse("#/daily"), { screen: "game", difficulty: "hard", isDaily: true });
+  assert.deepEqual(parse("#/play/extreme"), { screen: "game", difficulty: "extreme", isDaily: false });
+  assert.deepEqual(parse("#/play/invalid"), { screen: "home" });
+});
+
+test("CrazyGames SDK adapter degrades gracefully when SDK is absent", async () => {
+  const { CrazyGames } = createBrowserSandbox().BottleSort;
+  const ok = await CrazyGames.init();
+  assert.equal(ok, false);
+  assert.equal(CrazyGames.isAvailable(), false);
+  assert.equal(CrazyGames.isOnPortal(), false);
+  assert.equal(CrazyGames.getDeviceType(), null);
+
+  let called = false;
+  CrazyGames.gameplayStart();
+  CrazyGames.happytime();
+  CrazyGames.gameplayStop();
+  CrazyGames.requestMidgameAd(() => {
+    called = true;
+  });
+  assert.equal(called, true);
+});
